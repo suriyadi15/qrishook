@@ -1,7 +1,7 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
-import io.github.suriyadi15.qrishook.data.EventEntity
-import io.github.suriyadi15.qrishook.domain.DeliveryStatus
+import com.rdp77.qrismon.data.EventEntity
+import com.rdp77.qrismon.domain.DeliveryStatus
 import java.time.Instant
 import java.util.UUID
 
@@ -16,7 +16,7 @@ object WebhookTestEvent {
             eventId = "test-${UUID.randomUUID()}",
             type = TYPE,
             merchantId = MERCHANT_ID,
-            sourcePackage = "io.github.suriyadi15.qrishook",
+            sourcePackage = "com.rdp77.qrismon",
             sourceApp = "QRISMON",
             title = "Webhook test",
             text = "Test payment Rp1000",

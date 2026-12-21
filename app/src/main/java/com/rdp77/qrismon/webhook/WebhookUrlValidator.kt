@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 

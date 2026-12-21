@@ -1,9 +1,9 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
-import io.github.suriyadi15.qrishook.domain.DeliveryStatus
-import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
-import io.github.suriyadi15.qrishook.domain.QrisPaymentInfo
-import io.github.suriyadi15.qrishook.domain.QrisPaymentNotification
+import com.rdp77.qrismon.domain.DeliveryStatus
+import com.rdp77.qrismon.domain.QrisPaymentEvent
+import com.rdp77.qrismon.domain.QrisPaymentInfo
+import com.rdp77.qrismon.domain.QrisPaymentNotification
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant

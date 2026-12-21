@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.ui
+package com.rdp77.qrismon.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Delete
-import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
-import io.github.suriyadi15.qrishook.notification.NotificationProcessor
+import com.rdp77.qrismon.domain.QrisPaymentEvent
+import com.rdp77.qrismon.notification.NotificationProcessor
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -65,8 +65,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.suriyadi15.qrishook.data.HistoryFilter
-import io.github.suriyadi15.qrishook.webhook.WebhookTestEvent
+import com.rdp77.qrismon.data.HistoryFilter
+import com.rdp77.qrismon.webhook.WebhookTestEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -89,29 +89,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import io.github.suriyadi15.qrishook.InstalledAppInfo
-import io.github.suriyadi15.qrishook.MainUiState
-import io.github.suriyadi15.qrishook.R
-import io.github.suriyadi15.qrishook.BuildConfig
-import io.github.suriyadi15.qrishook.data.AppSettings
-import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
-import io.github.suriyadi15.qrishook.data.EventEntity
-import io.github.suriyadi15.qrishook.data.WebhookAttemptEntity
-import io.github.suriyadi15.qrishook.data.HistoryItem
-import io.github.suriyadi15.qrishook.data.HistoryKind
-import io.github.suriyadi15.qrishook.data.WebhookEndpoint
+import com.rdp77.qrismon.InstalledAppInfo
+import com.rdp77.qrismon.MainUiState
+import com.rdp77.qrismon.R
+import com.rdp77.qrismon.BuildConfig
+import com.rdp77.qrismon.data.AppSettings
+import com.rdp77.qrismon.data.DebugNotificationEntity
+import com.rdp77.qrismon.data.EventEntity
+import com.rdp77.qrismon.data.WebhookAttemptEntity
+import com.rdp77.qrismon.data.HistoryItem
+import com.rdp77.qrismon.data.HistoryKind
+import com.rdp77.qrismon.data.WebhookEndpoint
 import kotlinx.coroutines.flow.Flow
-import io.github.suriyadi15.qrishook.domain.DeliveryStatus
-import io.github.suriyadi15.qrishook.issue.MerchantParserIssueUrl
-import io.github.suriyadi15.qrishook.issue.MerchantParserRequestInfo
-import io.github.suriyadi15.qrishook.issue.PayloadRedactor
-import io.github.suriyadi15.qrishook.update.AppUpdateState
-import io.github.suriyadi15.qrishook.webhook.WebhookPayloadBuilder
+import com.rdp77.qrismon.domain.DeliveryStatus
+import com.rdp77.qrismon.issue.MerchantParserIssueUrl
+import com.rdp77.qrismon.issue.MerchantParserRequestInfo
+import com.rdp77.qrismon.issue.PayloadRedactor
+import com.rdp77.qrismon.update.AppUpdateState
+import com.rdp77.qrismon.webhook.WebhookPayloadBuilder
 import org.json.JSONObject
 import java.text.DateFormat
 import java.util.Date
 
-private const val PRIVACY_POLICY_URL = "https://github.com/suriyadi15/qrishook#privacy-policy"
+private const val PRIVACY_POLICY_URL = "https://github.com/rdp77/qrismon/blob/main/docs/privacy.md"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

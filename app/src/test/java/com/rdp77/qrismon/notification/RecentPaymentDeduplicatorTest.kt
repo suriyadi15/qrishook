@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.notification
+package com.rdp77.qrismon.notification
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

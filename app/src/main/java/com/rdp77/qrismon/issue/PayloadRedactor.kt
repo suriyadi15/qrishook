@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.issue
+package com.rdp77.qrismon.issue
 
 import org.json.JSONArray
 import org.json.JSONException

@@ -1,14 +1,14 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
 import android.content.Context
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.provider.Settings
-import io.github.suriyadi15.qrishook.data.HeartbeatLogDao
-import io.github.suriyadi15.qrishook.data.HeartbeatLogEntity
-import io.github.suriyadi15.qrishook.data.SettingsRepository
-import io.github.suriyadi15.qrishook.data.WebhookEndpoint
-import io.github.suriyadi15.qrishook.notification.NotificationAccessHelper
+import com.rdp77.qrismon.data.HeartbeatLogDao
+import com.rdp77.qrismon.data.HeartbeatLogEntity
+import com.rdp77.qrismon.data.SettingsRepository
+import com.rdp77.qrismon.data.WebhookEndpoint
+import com.rdp77.qrismon.notification.NotificationAccessHelper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map

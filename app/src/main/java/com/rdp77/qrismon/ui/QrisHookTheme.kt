@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.ui
+package com.rdp77.qrismon.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme

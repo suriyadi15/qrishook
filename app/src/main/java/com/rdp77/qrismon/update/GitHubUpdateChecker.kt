@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.update
+package com.rdp77.qrismon.update
 
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -83,6 +83,6 @@ class GitHubUpdateChecker(
 
     private companion object {
         const val LATEST_RELEASE_URL =
-            "https://api.github.com/repos/suriyadi15/qrishook/releases/latest"
+            "https://api.github.com/repos/rdp77/qrismon/releases/latest"
     }
 }

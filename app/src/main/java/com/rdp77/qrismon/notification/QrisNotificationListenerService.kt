@@ -1,9 +1,9 @@
-package io.github.suriyadi15.qrishook.notification
+package com.rdp77.qrismon.notification
 
 import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import io.github.suriyadi15.qrishook.AppGraph
+import com.rdp77.qrismon.AppGraph
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 

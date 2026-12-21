@@ -1,8 +1,8 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
-import io.github.suriyadi15.qrishook.data.AppSettings
-import io.github.suriyadi15.qrishook.data.EventDeliveryStore
-import io.github.suriyadi15.qrishook.data.EventEntity
+import com.rdp77.qrismon.data.AppSettings
+import com.rdp77.qrismon.data.EventDeliveryStore
+import com.rdp77.qrismon.data.EventEntity
 
 class WebhookDeliveryRunner(
     private val eventStore: EventDeliveryStore,

@@ -1,11 +1,11 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import io.github.suriyadi15.qrishook.domain.DeliveryStatus
-import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
-import io.github.suriyadi15.qrishook.webhook.WebhookResult
+import com.rdp77.qrismon.domain.DeliveryStatus
+import com.rdp77.qrismon.domain.QrisPaymentEvent
+import com.rdp77.qrismon.webhook.WebhookResult
 import kotlinx.coroutines.flow.Flow
 
 class EventRepository(

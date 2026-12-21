@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.notification
+package com.rdp77.qrismon.notification
 
 /**
  * Remembers recent (notification key, post time, amount) triples so a re-posted or

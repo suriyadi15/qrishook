@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.issue
+package com.rdp77.qrismon.issue
 
 import android.net.Uri
 
@@ -13,7 +13,7 @@ data class MerchantParserRequestInfo(
 
 /** Builds a prefilled GitHub issue URL for `.github/ISSUE_TEMPLATE/merchant_parser_request.yml`. */
 object MerchantParserIssueUrl {
-    private const val NEW_ISSUE_URL = "https://github.com/suriyadi15/qrishook/issues/new"
+    private const val NEW_ISSUE_URL = "https://github.com/rdp77/qrismon/issues/new"
 
     /** Payloads longer than this are left out of the URL (browsers/GitHub reject very long URLs). */
     const val MAX_PAYLOAD_IN_URL = 4_000

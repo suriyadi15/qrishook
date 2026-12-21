@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.merchant
+package com.rdp77.qrismon.merchant
 
 object MerchantRegistry {
     val builtInParsers: List<MerchantParser> = listOf(

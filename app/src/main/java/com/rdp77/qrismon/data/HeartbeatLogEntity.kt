@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
 import androidx.room.Dao
 import androidx.room.Entity
@@ -6,8 +6,8 @@ import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
-import io.github.suriyadi15.qrishook.webhook.DeviceStatus
-import io.github.suriyadi15.qrishook.webhook.WebhookResult
+import com.rdp77.qrismon.webhook.DeviceStatus
+import com.rdp77.qrismon.webhook.WebhookResult
 import kotlinx.coroutines.flow.Flow
 
 /** One row per heartbeat send, per webhook. Kept for [HeartbeatLogEntity.RETENTION_MS]. */

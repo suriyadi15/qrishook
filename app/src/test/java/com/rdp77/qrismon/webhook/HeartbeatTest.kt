@@ -1,6 +1,6 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
-import io.github.suriyadi15.qrishook.data.WebhookEndpoint
+import com.rdp77.qrismon.data.WebhookEndpoint
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -61,7 +61,7 @@ class HeartbeatLogEntityTest {
 
     @Test
     fun successKeepsCodeAndDeviceStatus() {
-        val log = io.github.suriyadi15.qrishook.data.HeartbeatLogEntity.from(
+        val log = com.rdp77.qrismon.data.HeartbeatLogEntity.from(
             "a", status, WebhookResult.Success(200, "OK", "", "https://x/api/pay/heartbeat", "A"), 99L,
         )
         assertEquals(true, log.success)
@@ -75,7 +75,7 @@ class HeartbeatLogEntityTest {
 
     @Test
     fun failureKeepsReason() {
-        val log = io.github.suriyadi15.qrishook.data.HeartbeatLogEntity.from(
+        val log = com.rdp77.qrismon.data.HeartbeatLogEntity.from(
             "a", status, WebhookResult.Failure("timeout", null, "", "", "https://x"), 1L,
         )
         assertEquals(false, log.success)

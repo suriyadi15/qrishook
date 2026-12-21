@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.notification
+package com.rdp77.qrismon.notification
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -10,13 +10,13 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import io.github.suriyadi15.qrishook.AppGraph
-import io.github.suriyadi15.qrishook.AppLocale
-import io.github.suriyadi15.qrishook.R
+import com.rdp77.qrismon.AppGraph
+import com.rdp77.qrismon.AppLocale
+import com.rdp77.qrismon.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import io.github.suriyadi15.qrishook.webhook.HEARTBEAT_INTERVAL_MS
+import com.rdp77.qrismon.webhook.HEARTBEAT_INTERVAL_MS
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first

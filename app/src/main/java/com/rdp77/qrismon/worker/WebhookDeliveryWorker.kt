@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.worker
+package com.rdp77.qrismon.worker
 
 import android.content.Context
 import androidx.work.BackoffPolicy
@@ -9,8 +9,8 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import io.github.suriyadi15.qrishook.AppGraph
-import io.github.suriyadi15.qrishook.webhook.WebhookBatchDeliveryResult
+import com.rdp77.qrismon.AppGraph
+import com.rdp77.qrismon.webhook.WebhookBatchDeliveryResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext

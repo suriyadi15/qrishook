@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook
+package com.rdp77.qrismon
 
 import android.content.Context
 import android.content.res.Configuration

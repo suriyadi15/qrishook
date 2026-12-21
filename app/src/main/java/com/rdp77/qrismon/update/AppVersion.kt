@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.update
+package com.rdp77.qrismon.update
 
 object AppVersion {
     fun compare(left: String, right: String): Int {

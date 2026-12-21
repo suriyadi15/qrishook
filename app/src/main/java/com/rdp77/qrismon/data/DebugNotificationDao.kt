@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
 import androidx.paging.PagingSource
 import androidx.room.Dao

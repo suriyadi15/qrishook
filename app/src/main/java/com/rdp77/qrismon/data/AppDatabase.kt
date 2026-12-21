@@ -1,10 +1,10 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
-import io.github.suriyadi15.qrishook.domain.DeliveryStatus
+import com.rdp77.qrismon.domain.DeliveryStatus
 
 @Database(
     entities = [EventEntity::class, DebugNotificationEntity::class, WebhookAttemptEntity::class, HeartbeatLogEntity::class],

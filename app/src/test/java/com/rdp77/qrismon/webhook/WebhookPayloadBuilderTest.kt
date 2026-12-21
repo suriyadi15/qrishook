@@ -1,7 +1,7 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
-import io.github.suriyadi15.qrishook.data.EventEntity
-import io.github.suriyadi15.qrishook.domain.DeliveryStatus
+import com.rdp77.qrismon.data.EventEntity
+import com.rdp77.qrismon.domain.DeliveryStatus
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

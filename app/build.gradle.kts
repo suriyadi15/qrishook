@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.suriyadi15.qrishook"
+    namespace = "com.rdp77.qrismon"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -30,7 +30,7 @@ android {
     ).all { !it.isNullOrBlank() } && file(releaseKeystorePath!!).exists()
 
     defaultConfig {
-        applicationId = "io.github.suriyadi15.qrishook"
+        applicationId = "com.rdp77.qrismon"
         minSdk = 26
         targetSdk = 36
         versionCode = ciVersionCode ?: 1

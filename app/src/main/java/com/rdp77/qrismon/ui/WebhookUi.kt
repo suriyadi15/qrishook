@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.ui
+package com.rdp77.qrismon.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -58,18 +58,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.suriyadi15.qrishook.BuildConfig
-import io.github.suriyadi15.qrishook.R
-import io.github.suriyadi15.qrishook.WebhookTestState
-import io.github.suriyadi15.qrishook.data.AppSettings
-import io.github.suriyadi15.qrishook.data.HeartbeatLogEntity
-import io.github.suriyadi15.qrishook.data.WebhookEndpoint
-import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
-import io.github.suriyadi15.qrishook.webhook.HeartbeatUrl
-import io.github.suriyadi15.qrishook.webhook.WebhookResult
-import io.github.suriyadi15.qrishook.webhook.WebhookSecretGenerator
-import io.github.suriyadi15.qrishook.webhook.WebhookUrlValidation
-import io.github.suriyadi15.qrishook.webhook.WebhookUrlValidator
+import com.rdp77.qrismon.BuildConfig
+import com.rdp77.qrismon.R
+import com.rdp77.qrismon.WebhookTestState
+import com.rdp77.qrismon.data.AppSettings
+import com.rdp77.qrismon.data.HeartbeatLogEntity
+import com.rdp77.qrismon.data.WebhookEndpoint
+import com.rdp77.qrismon.merchant.MerchantRegistry
+import com.rdp77.qrismon.webhook.HeartbeatUrl
+import com.rdp77.qrismon.webhook.WebhookResult
+import com.rdp77.qrismon.webhook.WebhookSecretGenerator
+import com.rdp77.qrismon.webhook.WebhookUrlValidation
+import com.rdp77.qrismon.webhook.WebhookUrlValidator
 import java.util.Date
 import java.util.UUID
 

@@ -1,10 +1,10 @@
-package io.github.suriyadi15.qrishook.notification
+package com.rdp77.qrismon.notification
 
 import android.app.Notification
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
-import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
+import com.rdp77.qrismon.data.DebugNotificationEntity
 
 object DebugNotificationPayloadBuilder {
     fun build(

@@ -1,7 +1,7 @@
-package io.github.suriyadi15.qrishook.merchant
+package com.rdp77.qrismon.merchant
 
-import io.github.suriyadi15.qrishook.domain.ObservedNotification
-import io.github.suriyadi15.qrishook.domain.QrisPaymentInfo
+import com.rdp77.qrismon.domain.ObservedNotification
+import com.rdp77.qrismon.domain.QrisPaymentInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -1,6 +1,6 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
-import io.github.suriyadi15.qrishook.webhook.WebhookResult
+import com.rdp77.qrismon.webhook.WebhookResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

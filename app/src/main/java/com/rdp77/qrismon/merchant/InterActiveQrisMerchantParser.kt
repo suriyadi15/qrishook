@@ -1,7 +1,7 @@
-package io.github.suriyadi15.qrishook.merchant
+package com.rdp77.qrismon.merchant
 
-import io.github.suriyadi15.qrishook.domain.ObservedNotification
-import io.github.suriyadi15.qrishook.domain.QrisPaymentInfo
+import com.rdp77.qrismon.domain.ObservedNotification
+import com.rdp77.qrismon.domain.QrisPaymentInfo
 
 object InterActiveQrisMerchantParser : MerchantParser() {
     override val merchantId = "interactive_qris"

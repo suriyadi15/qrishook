@@ -1,8 +1,8 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
-import io.github.suriyadi15.qrishook.data.AppSettings
-import io.github.suriyadi15.qrishook.data.EventEntity
-import io.github.suriyadi15.qrishook.data.WebhookEndpoint
+import com.rdp77.qrismon.data.AppSettings
+import com.rdp77.qrismon.data.EventEntity
+import com.rdp77.qrismon.data.WebhookEndpoint
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request

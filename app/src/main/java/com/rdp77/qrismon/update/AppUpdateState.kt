@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.update
+package com.rdp77.qrismon.update
 
 sealed interface AppUpdateState {
     data object Idle : AppUpdateState

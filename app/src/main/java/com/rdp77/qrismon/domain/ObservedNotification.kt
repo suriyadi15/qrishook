@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.domain
+package com.rdp77.qrismon.domain
 
 data class ObservedNotification(
     val sourcePackage: String,

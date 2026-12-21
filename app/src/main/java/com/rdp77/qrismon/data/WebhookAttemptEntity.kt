@@ -1,10 +1,10 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import io.github.suriyadi15.qrishook.webhook.WebhookResult
+import com.rdp77.qrismon.webhook.WebhookResult
 
 /** One row per webhook send attempt, so retries and endpoint changes stay visible. */
 @Entity(

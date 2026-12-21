@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
 data class WebhookEndpoint(
     val id: String,

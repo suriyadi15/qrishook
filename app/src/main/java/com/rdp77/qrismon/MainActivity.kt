@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook
+package com.rdp77.qrismon
 
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -20,9 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.paging.compose.collectAsLazyPagingItems
-import io.github.suriyadi15.qrishook.notification.NotificationAccessHelper
-import io.github.suriyadi15.qrishook.ui.QrisHookScreen
-import io.github.suriyadi15.qrishook.ui.QrisHookTheme
+import com.rdp77.qrismon.notification.NotificationAccessHelper
+import com.rdp77.qrismon.ui.QrisHookScreen
+import com.rdp77.qrismon.ui.QrisHookTheme
 
 class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
@@ -129,6 +129,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val PROJECT_URL = "https://github.com/suriyadi15/qrishook"
+        const val PROJECT_URL = "https://github.com/rdp77/qrismon"
     }
 }

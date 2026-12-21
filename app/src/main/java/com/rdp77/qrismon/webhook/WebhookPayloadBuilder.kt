@@ -1,6 +1,6 @@
-package io.github.suriyadi15.qrishook.webhook
+package com.rdp77.qrismon.webhook
 
-import io.github.suriyadi15.qrishook.data.EventEntity
+import com.rdp77.qrismon.data.EventEntity
 
 object WebhookPayloadBuilder {
     fun build(event: EventEntity): String = buildFormatted(event)

@@ -1,11 +1,11 @@
-package io.github.suriyadi15.qrishook.notification
+package com.rdp77.qrismon.notification
 
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.service.notification.NotificationListenerService
-import io.github.suriyadi15.qrishook.AppGraph
+import com.rdp77.qrismon.AppGraph
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 

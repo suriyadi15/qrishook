@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.notification
+package com.rdp77.qrismon.notification
 
 import android.content.ComponentName
 import android.content.Context

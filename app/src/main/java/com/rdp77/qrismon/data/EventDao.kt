@@ -1,4 +1,4 @@
-package io.github.suriyadi15.qrishook.data
+package com.rdp77.qrismon.data
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -6,7 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.paging.PagingSource
-import io.github.suriyadi15.qrishook.domain.DeliveryStatus
+import com.rdp77.qrismon.domain.DeliveryStatus
 import kotlinx.coroutines.flow.Flow
 
 @Dao
