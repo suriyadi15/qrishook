@@ -28,6 +28,8 @@ class EventRepository(
         return entity
     }
 
+    suspend fun clearHistory() = eventDao.clearHistory()
+
     suspend fun pendingBatch(): List<EventEntity> = eventDao.pending()
 
     override suspend fun markSending(eventId: String) {

@@ -78,6 +78,7 @@ class MainActivity : AppCompatActivity() {
                     onTestWebhook = viewModel::testWebhook,
                     onSimulatePayment = viewModel::simulatePayment,
                     onClearDebugLogs = viewModel::clearDebugLogs,
+                    onClearHistory = viewModel::clearHistory,
                     eventAttempts = viewModel::eventAttempts,
                     eventFlow = viewModel::event,
                 )

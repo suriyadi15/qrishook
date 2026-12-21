@@ -7,6 +7,8 @@ import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Delete
 import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
 import io.github.suriyadi15.qrishook.notification.NotificationProcessor
 import androidx.compose.foundation.layout.Column
@@ -131,6 +133,7 @@ fun QrisHookScreen(
     onTestWebhook: (WebhookEndpoint) -> Unit,
     onSimulatePayment: (NotificationProcessor.SimulationMode) -> Unit,
     onClearDebugLogs: () -> Unit,
+    onClearHistory: () -> Unit,
     eventAttempts: (String) -> Flow<List<WebhookAttemptEntity>>,
     eventFlow: (String) -> Flow<EventEntity?>,
 ) {
@@ -210,6 +213,7 @@ fun QrisHookScreen(
                 onSearchChange = onHistorySearchChange,
                 onFilterChange = onHistoryFilterChange,
                 onEventClick = { selectedEventId = it },
+                onClearHistory = onClearHistory,
             )
 
             MainDestination.Debug -> DebugModeScreen(
@@ -461,16 +465,39 @@ private fun HistoryScreen(
     onSearchChange: (String) -> Unit,
     onFilterChange: (HistoryFilter) -> Unit,
     onEventClick: (String) -> Unit,
+    onClearHistory: () -> Unit,
 ) {
+    var confirmClear by remember { mutableStateOf(false) }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.history_clear_title)) },
+            text = { Text(stringResource(R.string.history_clear_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmClear = false; onClearHistory() }) {
+                    Text(stringResource(R.string.history_clear_confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
     ScreenColumn(contentPadding) {
         item {
-            SearchField(
-                value = searchQuery,
-                onValueChange = onSearchChange,
-                label = stringResource(R.string.search_history),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    SearchField(
+                        value = searchQuery,
+                        onValueChange = onSearchChange,
+                        label = stringResource(R.string.search_history),
+                    )
+                }
+                IconButton(onClick = { confirmClear = true }, enabled = items.itemCount > 0) {
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_clear_title))
+                }
+            }
         }
-
         item {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

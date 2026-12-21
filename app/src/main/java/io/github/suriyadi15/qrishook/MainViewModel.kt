@@ -167,6 +167,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun clearHistory() {
+        viewModelScope.launch(Dispatchers.IO) {
+            graph.eventRepository.clearHistory()
+            graph.database.heartbeatLogDao().deleteOlderThan(Long.MAX_VALUE)
+        }
+    }
+
     fun clearDebugLogs() {
         viewModelScope.launch {
             graph.debugNotificationRepository.clear()

@@ -11,6 +11,19 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EventDao {
+    @Query("DELETE FROM webhook_attempts")
+    suspend fun deleteAllAttempts()
+
+    @Query("DELETE FROM qris_events")
+    suspend fun deleteAllEvents()
+
+    /** Clear History: events and their send attempts. Pending retries are dropped too. */
+    @Transaction
+    suspend fun clearHistory() {
+        deleteAllAttempts()
+        deleteAllEvents()
+    }
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(event: EventEntity)
 
