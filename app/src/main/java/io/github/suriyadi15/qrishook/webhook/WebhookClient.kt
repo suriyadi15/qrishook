@@ -66,7 +66,7 @@ class WebhookClient : WebhookSender {
 
         return runCatching {
             client.newCall(requestBuilder.build()).execute().use { response ->
-                val responseBody = response.body?.string().orEmpty()
+                val responseBody = response.body.string()
                 if (response.isSuccessful) {
                     WebhookResult.Success(
                         code = response.code,

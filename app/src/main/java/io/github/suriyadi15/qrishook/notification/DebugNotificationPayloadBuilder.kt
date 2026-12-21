@@ -32,7 +32,8 @@ object DebugNotificationPayloadBuilder {
                 "captured_at" to capturedAtMillis,
                 "category" to notification.category,
                 "channel_id" to notification.channelId,
-                "priority" to notification.priority,
+                // Deprecated for posting, but still the raw value apps set; useful when writing parsers.
+                "priority" to @Suppress("DEPRECATION") notification.priority,
                 "visibility" to notification.visibility,
                 "flags" to notification.flags,
                 "is_ongoing" to sbn.isOngoing,
@@ -70,6 +71,8 @@ object DebugNotificationPayloadBuilder {
         }.getOrDefault(packageName)
     }
 
+    // Extras hold mixed types; the untyped getter is the only way to dump them all.
+    @Suppress("DEPRECATION")
     private fun Bundle.toJsonMap(): Map<String, Any?> {
         return keySet()
             .sorted()

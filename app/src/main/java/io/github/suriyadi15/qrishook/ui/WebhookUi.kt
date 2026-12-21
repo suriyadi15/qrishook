@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -38,7 +41,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,8 +55,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.suriyadi15.qrishook.BuildConfig
@@ -412,7 +415,8 @@ internal fun WebhookEditorSheet(
 
     var name by remember(id) { mutableStateOf(initial.name) }
     var url by remember(id) { mutableStateOf(initial.url) }
-    var secret by remember(id) { mutableStateOf(initial.secret) }
+    val secretState = remember(id) { TextFieldState(initial.secret) }
+    val secret = secretState.text.toString()
     var showSecret by remember(id) { mutableStateOf(false) }
     var merchantIds by remember(id) { mutableStateOf(settings.merchantsMappedTo(id)) }
     var makeDefault by remember(id) {
@@ -433,7 +437,10 @@ internal fun WebhookEditorSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
     ) {
         Column(
             modifier = Modifier
@@ -487,13 +494,11 @@ internal fun WebhookEditorSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            OutlinedTextField(
-                value = secret,
-                onValueChange = { secret = it },
+            OutlinedSecureTextField(
+                state = secretState,
                 label = { Text(stringResource(R.string.webhook_secret_label)) },
                 supportingText = { Text(stringResource(R.string.webhook_secret_helper)) },
-                singleLine = true,
-                visualTransformation = if (showSecret) VisualTransformation.None else PasswordVisualTransformation(),
+                textObfuscationMode = if (showSecret) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
                 trailingIcon = {
                     TextButton(onClick = { showSecret = !showSecret }) {
                         Text(
@@ -508,7 +513,7 @@ internal fun WebhookEditorSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = {
-                        secret = WebhookSecretGenerator.generate()
+                        secretState.setTextAndPlaceCursorAtEnd(WebhookSecretGenerator.generate())
                         showSecret = true
                     },
                 ) {

@@ -39,6 +39,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Install Android SDK platform
+        # compileSdk 37.1 is newer than what the runner image ships with.
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
+
       - name: Validate signing secrets
         run: |
           test -n "$ANDROID_KEYSTORE_BASE64"

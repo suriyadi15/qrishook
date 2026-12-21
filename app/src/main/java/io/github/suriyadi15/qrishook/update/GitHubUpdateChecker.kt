@@ -20,7 +20,7 @@ class GitHubUpdateChecker(
 
         return runCatching {
             client.newCall(request).execute().use { response ->
-                val body = response.body?.string().orEmpty()
+                val body = response.body.string()
                 if (!response.isSuccessful) {
                     return AppUpdateState.Error(AppUpdateState.Error.Reason.Http, response.code.toString())
                 }
