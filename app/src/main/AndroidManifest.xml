@@ -52,7 +52,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps QRIS Hook notification monitoring responsive while active" />
+                android:value="Keeps QRISMON notification monitoring responsive while active" />
         </service>
 
         <receiver

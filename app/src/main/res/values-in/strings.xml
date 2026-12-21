@@ -1,12 +1,12 @@
 <resources>
-    <string name="app_name">QRIS Hook</string>
-    <string name="notification_listener_label">Pemantauan QRIS Hook</string>
+    <string name="app_name">QRISMON</string>
+    <string name="notification_listener_label">Pemantauan QRISMON</string>
 
     <!-- Foreground service -->
-    <string name="fg_title">QRIS Hook aktif</string>
-    <string name="fg_text">QRIS Hook sedang memantau notifikasi.</string>
-    <string name="fg_channel_name">Pemantauan QRIS Hook</string>
-    <string name="fg_channel_desc">Status pemantauan QRIS Hook di latar belakang</string>
+    <string name="fg_title">QRISMON aktif</string>
+    <string name="fg_text">QRISMON sedang memantau notifikasi.</string>
+    <string name="fg_channel_name">Pemantauan QRISMON</string>
+    <string name="fg_channel_desc">Status pemantauan QRISMON di latar belakang</string>
 
     <!-- Common -->
     <string name="close">Tutup</string>
@@ -45,7 +45,7 @@
     <string name="debug_mode_title">Mode Debug</string>
     <string name="debug_mode_active_no_apps">Aktif, tetapi belum ada aplikasi yang dipilih.</string>
     <string name="debug_mode_active">Aktif. Notifikasi dari aplikasi terpilih disimpan sebagai payload mentah.</string>
-    <string name="debug_mode_off">Nonaktif. QRIS Hook memproses notifikasi seperti biasa.</string>
+    <string name="debug_mode_off">Nonaktif. QRISMON memproses notifikasi seperti biasa.</string>
     <plurals name="apps_selected">
         <item quantity="other">%1$d aplikasi dipilih</item>
     </plurals>
@@ -56,7 +56,7 @@
 
     <!-- Merchant support request -->
     <string name="request_support_title">Minta Dukungan Merchant</string>
-    <string name="request_support_p1">Agar merchant baru bisa didukung, permintaan harus menyertakan payload debug yang ditangkap oleh QRIS Hook. Payload ini kami gunakan untuk menambahkan dukungan aplikasi merchant tersebut.</string>
+    <string name="request_support_p1">Agar merchant baru bisa didukung, permintaan harus menyertakan payload debug yang ditangkap oleh QRISMON. Payload ini kami gunakan untuk menambahkan dukungan aplikasi merchant tersebut.</string>
     <string name="request_support_p2">Aktifkan Mode Debug, pilih aplikasi merchant, lakukan pembayaran QRIS asli atau uji coba, buka log debug yang tertangkap, lalu ketuk Minta dukungan merchant. Aplikasi membuka issue GitHub yang sudah terisi detail aplikasi, package, payload, dan perangkat. Perlu akun GitHub untuk mengirimnya.</string>
     <string name="request_support_p3">Samarkan data sensitif seperti nama pelanggan, nomor rekening, dan ID transaksi sebelum mengirim.</string>
     <string name="request_dialog_title">Minta dukungan merchant</string>
@@ -71,21 +71,21 @@
 
     <!-- Home: access, battery, active -->
     <string name="access_title">Akses Notifikasi</string>
-    <string name="access_enabled">Aktif. QRIS Hook dapat membaca notifikasi.</string>
-    <string name="access_disabled">Belum aktif. Izinkan QRIS Hook di pengaturan Android.</string>
+    <string name="access_enabled">Aktif. QRISMON dapat membaca notifikasi.</string>
+    <string name="access_disabled">Belum aktif. Izinkan QRISMON di pengaturan Android.</string>
     <string name="access_restricted_hint">Jika Android memblokirnya dengan pengaturan terbatas, buka Info Aplikasi, ketuk Lainnya, lalu Izinkan pengaturan terbatas.</string>
     <string name="access_open">Buka akses</string>
     <string name="access_enable">Aktifkan akses</string>
     <string name="app_info">Info aplikasi</string>
     <string name="battery_title">Baterai</string>
-    <string name="battery_unrestricted">Tanpa batasan. Android seharusnya tidak menghentikan QRIS Hook di latar belakang.</string>
+    <string name="battery_unrestricted">Tanpa batasan. Android seharusnya tidak menghentikan QRISMON di latar belakang.</string>
     <string name="battery_restricted">Dibatasi. Atur tanpa batasan agar pemantauan notifikasi tetap berjalan.</string>
     <string name="battery_set">Sudah</string>
     <string name="battery_allow">Izinkan</string>
-    <string name="active_title">QRIS Hook Aktif</string>
+    <string name="active_title">QRISMON Aktif</string>
     <string name="active_paused">Dijeda. Pengaturan merchant dan debug tetap tersimpan.</string>
     <string name="active_waiting">Menunggu Akses Notifikasi.</string>
-    <string name="active_running">Aktif. QRIS Hook memantau notifikasi di latar belakang.</string>
+    <string name="active_running">Aktif. QRISMON memantau notifikasi di latar belakang.</string>
 
     <!-- Home: language, open source, version -->
     <string name="language_title">Bahasa</string>

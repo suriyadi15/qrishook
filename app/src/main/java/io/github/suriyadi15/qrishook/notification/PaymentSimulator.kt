@@ -13,15 +13,15 @@ object PaymentSimulator {
     private const val AMOUNT = "1"
 
     private val samples: Map<String, Pair<String, String>> = mapOf(
-        "dana_bisnis" to ("Pembayaran Masuk" to "Rp$AMOUNT diterima di SIMULASI QRIS Hook."),
-        "gopay_merchant" to ("Pembayaran QRIS statis diterima" to "Rp $AMOUNT di SIMULASI QRIS Hook."),
+        "dana_bisnis" to ("Pembayaran Masuk" to "Rp$AMOUNT diterima di SIMULASI QRISMON."),
+        "gopay_merchant" to ("Pembayaran QRIS statis diterima" to "Rp $AMOUNT di SIMULASI QRISMON."),
         "bri_merchant" to (
             "BRI Merchant" to
                 "Halo Sobat BRI Merchant SIMULASI. Jenis Transaksi PURCHASE sebesar Rp $AMOUNT SUKSES."
             ),
         "interactive_qris" to (
             "Transaksi InterActive QRIS" to
-                "Pembayaran QRIS sebesar Rp $AMOUNT SIMULASI - QRIS Hook telah diterima"
+                "Pembayaran QRIS sebesar Rp $AMOUNT SIMULASI - QRISMON telah diterima"
             ),
     )
 

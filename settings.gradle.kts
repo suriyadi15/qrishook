@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "QRIS Hook"
+rootProject.name = "QRISMON"
 include(":app")

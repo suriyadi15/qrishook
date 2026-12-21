@@ -1,6 +1,6 @@
-# QRIS Hook
+# QRISMON
 
-QRIS Hook is a native Android Kotlin app that watches QRIS payment notifications from merchant apps and sends matching payment events to a webhook URL that you control.
+QRISMON is a native Android Kotlin app that watches QRIS payment notifications from merchant apps and sends matching payment events to a webhook URL that you control.
 
 [![Latest Release](https://img.shields.io/github/v/release/suriyadi15/qrishook?color=blue&label=Release&logo=github)](https://github.com/suriyadi15/qrishook/releases/latest)
 [![Download APK](https://img.shields.io/github/downloads/suriyadi15/qrishook/latest/total?label=Download%20APK&color=green&logo=android)](https://github.com/suriyadi15/qrishook/releases/latest)
@@ -41,13 +41,13 @@ QRIS Hook is a native Android Kotlin app that watches QRIS payment notifications
 ## Screenshots
 
 <p>
-  <img src=".github/images/1.jpg" alt="QRIS Hook screenshot 1" width="180">
-  <img src=".github/images/2.jpg" alt="QRIS Hook screenshot 2" width="180">
-  <img src=".github/images/3.jpg" alt="QRIS Hook screenshot 3" width="180">
-  <img src=".github/images/4.jpg" alt="QRIS Hook screenshot 4" width="180">
-  <img src=".github/images/5.jpg" alt="QRIS Hook screenshot 5" width="180">
-  <img src=".github/images/6.jpg" alt="QRIS Hook screenshot 6" width="180">
-  <img src=".github/images/7.jpg" alt="QRIS Hook screenshot 7" width="180">
+  <img src=".github/images/1.jpg" alt="QRISMON screenshot 1" width="180">
+  <img src=".github/images/2.jpg" alt="QRISMON screenshot 2" width="180">
+  <img src=".github/images/3.jpg" alt="QRISMON screenshot 3" width="180">
+  <img src=".github/images/4.jpg" alt="QRISMON screenshot 4" width="180">
+  <img src=".github/images/5.jpg" alt="QRISMON screenshot 5" width="180">
+  <img src=".github/images/6.jpg" alt="QRISMON screenshot 6" width="180">
+  <img src=".github/images/7.jpg" alt="QRISMON screenshot 7" width="180">
 </p>
 
 ## Features
@@ -75,10 +75,10 @@ If multiple selected parsers can handle the same notification, every valid event
 ## Setup
 
 1. **Download the APK** from [GitHub Releases](https://github.com/suriyadi15/qrishook/releases/latest) and install it (allow installs from this source).
-2. **Enable notification access.** Android settings → *Notification access* → turn on **QRIS Hook**.
+2. **Enable notification access.** Android settings → *Notification access* → turn on **QRISMON**.
 3. **Add a webhook.** Tap **Add webhook**, enter a name, URL, and optional secret (sent as `X-Webhook-Secret`). Tap **Send test** to check that your server replies with 2xx.
 4. **Select merchants.** Tick the merchant apps to monitor. In the webhook editor, choose which merchants go to that webhook. Merchants without a choice use the **default** webhook.
-5. **Turn on `QRIS Hook Active`.** Without it, no notification is processed.
+5. **Turn on `QRISMON Active`.** Without it, no notification is processed.
 
 > [!TIP]
 > Use HTTPS in production. Debug builds allow HTTP for local testing; release builds do not.
@@ -87,7 +87,7 @@ If multiple selected parsers can handle the same notification, every valid event
 
 ```mermaid
 flowchart LR
-    A[Merchant app<br/>notification] --> B[QRIS Hook<br/>NotificationListenerService]
+    A[Merchant app<br/>notification] --> B[QRISMON<br/>NotificationListenerService]
     B --> C{Merchant parser<br/>matches?}
     C -- no --> X[Ignored]
     C -- yes --> D[(Room queue)]
@@ -97,20 +97,20 @@ flowchart LR
 
 ## Active and Debug Mode
 
-`QRIS Hook Active` is the master switch. When it is off, no notification is processed, even if `Debug Mode` is on. Merchant selections and debug settings stay saved.
+`QRISMON Active` is the master switch. When it is off, no notification is processed, even if `Debug Mode` is on. Merchant selections and debug settings stay saved.
 
 When `Debug Mode` is on (and Active is on), debug capture takes priority: notifications from selected debug packages are saved as raw payloads and webhook delivery is skipped.
 
 ```mermaid
 flowchart TD
-    N[Notification arrives] --> A{QRIS Hook Active?}
+    N[Notification arrives] --> A{QRISMON Active?}
     A -- off --> I[Ignored]
     A -- on --> D{Debug Mode?}
     D -- on --> L[Save raw payload<br/>to Debug Logs]
     D -- off --> P[Parse and queue<br/>for webhook]
 ```
 
-| QRIS Hook Active | Debug Mode | Behavior |
+| QRISMON Active | Debug Mode | Behavior |
 | --- | --- | --- |
 | Off | Off | Incoming notifications are ignored. |
 | Off | On | Still ignored; no debug logs are captured. |
@@ -119,7 +119,7 @@ flowchart TD
 
 ## Webhook Delivery and Retry
 
-QRIS Hook does not send webhook requests from the notification listener callback. Matching notifications are saved to the local Room database first, then QRIS Hook immediately attempts delivery from a background coroutine. `WebhookDeliveryWorker` is the retry and fallback path.
+QRISMON does not send webhook requests from the notification listener callback. Matching notifications are saved to the local Room database first, then QRISMON immediately attempts delivery from a background coroutine. `WebhookDeliveryWorker` is the retry and fallback path.
 
 ```mermaid
 sequenceDiagram
@@ -260,14 +260,14 @@ flowchart LR
     F --> G[Submit issue]
 ```
 
-1. Enable notification access for QRIS Hook.
-2. Open QRIS Hook and turn on `Debug Mode`.
+1. Enable notification access for QRISMON.
+2. Open QRISMON and turn on `Debug Mode`.
 3. Select the merchant app to capture.
 4. Trigger a real or test QRIS notification from that app.
 5. Open `Debug Logs`, open the captured log, and tap `Request support`.
 6. Optionally add the expected payment details.
 7. Review the `Debug payload` field. Long digit sequences and emails are masked automatically by `PayloadRedactor`; replace customer names with `[NAME]`.
-8. Tick the confirmation and tap `Open GitHub issue`. The app opens the [Merchant parser request](https://github.com/suriyadi15/qrishook/issues/new?template=merchant_parser_request.yml) form prefilled with the app name, package name, payload, QRIS Hook version, and Android version. Submit it with your GitHub account.
+8. Tick the confirmation and tap `Open GitHub issue`. The app opens the [Merchant parser request](https://github.com/suriyadi15/qrishook/issues/new?template=merchant_parser_request.yml) form prefilled with the app name, package name, payload, QRISMON version, and Android version. Submit it with your GitHub account.
 
 If the payload is too long for a link, the app copies it to the clipboard; paste it into the `Debug payload` field.
 
@@ -338,7 +338,7 @@ base64 -w 0 release-keystore.jks   # value for ANDROID_KEYSTORE_BASE64
 
 ## Privacy Policy
 
-QRIS Hook has no accounts, analytics, or tracking.
+QRISMON has no accounts, analytics, or tracking.
 
 **Stays on your device:** notifications, event history, debug logs, webhook URLs, and secrets. Payment events are sent only to the webhook URLs **you** configure. The maintainer never receives this data.
 
@@ -347,13 +347,13 @@ QRIS Hook has no accounts, analytics, or tracking.
 - `POST` to your own webhook URLs.
 - GitHub API, to check for the latest release. This request carries no notification data.
 
-**Merchant support requests:** tapping `Open GitHub issue` only opens your browser with a prefilled form. Nothing is sent until you submit the issue yourself on GitHub, under your GitHub account and [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The issue is public. It contains the merchant app name and package name, the payload as you edited it, the expected payment details if you filled them in, and the QRIS Hook and Android versions and device model. You can edit or delete your issue on GitHub at any time.
+**Merchant support requests:** tapping `Open GitHub issue` only opens your browser with a prefilled form. Nothing is sent until you submit the issue yourself on GitHub, under your GitHub account and [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The issue is public. It contains the merchant app name and package name, the payload as you edited it, the expected payment details if you filled them in, and the QRISMON and Android versions and device model. You can edit or delete your issue on GitHub at any time.
 
 This policy may change as the app changes. The latest version is always in this README.
 
 ## Responsible Use and Disclaimer
 
-QRIS Hook is provided for lawful notification monitoring and webhook automation where the user has the right and permission to access the relevant device, notifications, merchant account, and webhook endpoint.
+QRISMON is provided for lawful notification monitoring and webhook automation where the user has the right and permission to access the relevant device, notifications, merchant account, and webhook endpoint.
 
 You are solely responsible for how you configure, deploy, and use this application, including compliance with applicable laws, regulations, merchant terms, privacy obligations, and third-party service policies.
 
@@ -363,12 +363,12 @@ This software is provided "as is", without warranty of any kind. To the maximum 
 
 ### Trademarks
 
-QRIS Hook is an independent project and is not affiliated with, endorsed by, or sponsored by Bank Indonesia, ASPI, PT Bank Rakyat Indonesia (Persero) Tbk, GoTo/GoPay, PT Espay Debit Indonesia Koe (DANA), or the InterActive QRIS provider. QRIS and all merchant app names are trademarks of their respective owners and are mentioned only to describe compatibility.
+QRISMON is an independent project and is not affiliated with, endorsed by, or sponsored by Bank Indonesia, ASPI, PT Bank Rakyat Indonesia (Persero) Tbk, GoTo/GoPay, PT Espay Debit Indonesia Koe (DANA), or the InterActive QRIS provider. QRIS and all merchant app names are trademarks of their respective owners and are mentioned only to describe compatibility.
 
 ## Support
 
-QRIS Hook is free and open source. If it saves you time, you can support development via [GitHub Sponsors](https://github.com/sponsors/suriyadi15) or [Trakteer](https://trakteer.id/suriyadi15/tip).
+QRISMON is free and open source. If it saves you time, you can support development via [GitHub Sponsors](https://github.com/sponsors/suriyadi15) or [Trakteer](https://trakteer.id/suriyadi15/tip).
 
 ## License
 
-QRIS Hook is released under the [MIT License](LICENSE).
+QRISMON is released under the [MIT License](LICENSE).

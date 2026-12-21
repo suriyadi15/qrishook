@@ -1,5 +1,5 @@
 name: Merchant parser request
-description: Request support for a merchant app by sharing a QRIS Hook debug payload.
+description: Request support for a merchant app by sharing a QRISMON debug payload.
 title: "[Merchant Parser] "
 labels:
   - merchant-parser
@@ -8,9 +8,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping QRIS Hook support more merchants.
+        Thanks for helping QRISMON support more merchants.
 
-        The debug payload is required. Without a payload copied from QRIS Hook Debug Mode, a parser cannot be added reliably.
+        The debug payload is required. Without a payload copied from QRISMON Debug Mode, a parser cannot be added reliably.
 
   - type: input
     id: merchant_app_name
@@ -25,7 +25,7 @@ body:
     id: package_name
     attributes:
       label: Package name
-      description: The Android package name shown in QRIS Hook debug logs.
+      description: The Android package name shown in QRISMON debug logs.
       placeholder: "Example: com.interactive.qrisid"
     validations:
       required: true
@@ -34,7 +34,7 @@ body:
     id: expected_payment_details
     attributes:
       label: Expected payment details
-      description: Tell us what QRIS Hook should extract from this notification.
+      description: Tell us what QRISMON should extract from this notification.
       placeholder: |
         Amount: Rp10.000
         Sender name: BUDI
@@ -46,19 +46,19 @@ body:
   - type: textarea
     id: debug_payload
     attributes:
-      label: Debug payload copied from QRIS Hook
-      description: This is the most important field. Open the captured Debug Log in QRIS Hook, tap Copy, then paste the full payload here.
+      label: Debug payload copied from QRISMON
+      description: This is the most important field. Open the captured Debug Log in QRISMON, tap Copy, then paste the full payload here.
       render: json
       placeholder: |
-        Paste the full JSON payload copied from QRIS Hook Debug Mode.
+        Paste the full JSON payload copied from QRISMON Debug Mode.
     validations:
       required: true
 
   - type: input
     id: qris_hook_version
     attributes:
-      label: QRIS Hook version
-      description: The QRIS Hook app version or build you used.
+      label: QRISMON version
+      description: The QRISMON app version or build you used.
       placeholder: "Example: 1.2.3 or debug build from commit abc123"
     validations:
       required: true
@@ -77,7 +77,7 @@ body:
     attributes:
       label: Confirmation
       options:
-        - label: I pasted the payload copied from QRIS Hook Debug Mode.
+        - label: I pasted the payload copied from QRISMON Debug Mode.
           required: true
         - label: I redacted sensitive data such as customer names, phone numbers, account identifiers, transaction IDs, and other private information.
           required: true

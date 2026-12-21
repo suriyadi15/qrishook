@@ -817,7 +817,7 @@ private fun DebugSettingsSection(
 
 @Composable
 private fun ModeGuideSection(settings: AppSettings) {
-    // Each row: QRIS Hook Active, Debug Mode, behavior.
+    // Each row: QRISMON Active, Debug Mode, behavior.
     val rows = listOf(
         Triple(false, false, R.string.mode_off_off),
         Triple(false, true, R.string.mode_off_on),

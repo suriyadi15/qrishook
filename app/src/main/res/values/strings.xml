@@ -1,12 +1,12 @@
 <resources>
-    <string name="app_name">QRIS Hook</string>
-    <string name="notification_listener_label">QRIS Hook Monitoring</string>
+    <string name="app_name">QRISMON</string>
+    <string name="notification_listener_label">QRISMON Monitoring</string>
 
     <!-- Foreground service -->
-    <string name="fg_title">QRIS Hook is active</string>
-    <string name="fg_text">QRIS Hook is monitoring notifications.</string>
-    <string name="fg_channel_name">QRIS Hook Monitoring</string>
-    <string name="fg_channel_desc">QRIS Hook background monitoring status</string>
+    <string name="fg_title">QRISMON is active</string>
+    <string name="fg_text">QRISMON is monitoring notifications.</string>
+    <string name="fg_channel_name">QRISMON Monitoring</string>
+    <string name="fg_channel_desc">QRISMON background monitoring status</string>
 
     <!-- Common -->
     <string name="close">Close</string>
@@ -45,7 +45,7 @@
     <string name="debug_mode_title">Debug Mode</string>
     <string name="debug_mode_active_no_apps">Active, but no apps are selected.</string>
     <string name="debug_mode_active">Active. Selected notifications are saved as raw payloads.</string>
-    <string name="debug_mode_off">Off. QRIS Hook processes notifications normally.</string>
+    <string name="debug_mode_off">Off. QRISMON processes notifications normally.</string>
     <plurals name="apps_selected">
         <item quantity="one">%1$d app selected</item>
         <item quantity="other">%1$d apps selected</item>
@@ -57,7 +57,7 @@
 
     <!-- Merchant support request -->
     <string name="request_support_title">Request Merchant Support</string>
-    <string name="request_support_p1">To get a new merchant supported, the request must include a debug payload captured by QRIS Hook. We use it to add support for that merchant app.</string>
+    <string name="request_support_p1">To get a new merchant supported, the request must include a debug payload captured by QRISMON. We use it to add support for that merchant app.</string>
     <string name="request_support_p2">Turn on Debug Mode, select the merchant app, make a real or test QRIS payment, open the captured debug log, then tap Request merchant support. The app opens a prefilled GitHub issue with the app, package, payload, and device details. You need a GitHub account to submit it.</string>
     <string name="request_support_p3">Redact sensitive data such as customer names, account numbers, and transaction IDs before submitting.</string>
     <string name="request_dialog_title">Request merchant support</string>
@@ -72,21 +72,21 @@
 
     <!-- Home: access, battery, active -->
     <string name="access_title">Notification Access</string>
-    <string name="access_enabled">Enabled. QRIS Hook can read notifications.</string>
-    <string name="access_disabled">Not enabled. Allow QRIS Hook in Android settings.</string>
+    <string name="access_enabled">Enabled. QRISMON can read notifications.</string>
+    <string name="access_disabled">Not enabled. Allow QRISMON in Android settings.</string>
     <string name="access_restricted_hint">If Android blocks this with restricted settings, open App Info, tap More, then Allow restricted settings.</string>
     <string name="access_open">Open access</string>
     <string name="access_enable">Enable access</string>
     <string name="app_info">App info</string>
     <string name="battery_title">Battery</string>
-    <string name="battery_unrestricted">No restrictions. Android should not stop QRIS Hook in the background.</string>
+    <string name="battery_unrestricted">No restrictions. Android should not stop QRISMON in the background.</string>
     <string name="battery_restricted">Restricted. Set no restrictions so notification monitoring keeps running.</string>
     <string name="battery_set">Set</string>
     <string name="battery_allow">Allow</string>
-    <string name="active_title">QRIS Hook Active</string>
+    <string name="active_title">QRISMON Active</string>
     <string name="active_paused">Paused. Merchant and debug settings stay saved.</string>
     <string name="active_waiting">Waiting for Notification Access.</string>
-    <string name="active_running">Active. QRIS Hook is monitoring notifications in the background.</string>
+    <string name="active_running">Active. QRISMON is monitoring notifications in the background.</string>
 
     <!-- Home: language, open source, version -->
     <string name="language_title">Language</string>
