@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import io.github.suriyadi15.qrishook.data.AppSettings
+import io.github.suriyadi15.qrishook.data.HistoryFilter
 import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import android.widget.Toast
@@ -41,6 +42,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val graph = AppGraph.get(application)
     private val installedApps = MutableStateFlow<List<InstalledAppInfo>>(emptyList())
     private val historySearchQuery = MutableStateFlow("")
+    private val historyFilter = MutableStateFlow(HistoryFilter.All)
     private val debugSearchQuery = MutableStateFlow("")
     private val updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     private val webhookTests = MutableStateFlow<Map<String, WebhookTestState>>(emptyMap())
@@ -52,7 +54,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val pagedEvents = historySearchQuery
         .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS }
-        .flatMapLatest { query -> graph.eventRepository.pagedEvents(query) }
+        .combine(historyFilter, ::Pair)
+        .flatMapLatest { (query, filter) -> graph.eventRepository.pagedEvents(query, filter) }
         .cachedIn(viewModelScope)
 
     val pagedDebugLogs = debugSearchQuery
@@ -63,14 +66,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val uiState = combine(
         graph.settingsRepository.settings,
         installedApps,
-        historySearchQuery,
+        combine(historySearchQuery, historyFilter, ::Pair),
         debugSearchQuery,
         combine(updateState, webhookTests, ::Pair),
-    ) { settings, apps, historyQuery, debugQuery, (update, tests) ->
+    ) { settings, apps, (historyQuery, filter), debugQuery, (update, tests) ->
         MainUiState(
             settings = settings,
             installedApps = apps,
             historySearchQuery = historyQuery,
+            historyFilter = filter,
             debugSearchQuery = debugQuery,
             updateState = update,
             webhookTests = tests,
@@ -93,6 +97,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun eventAttempts(eventId: String) = graph.eventRepository.attempts(eventId)
+
+    fun updateHistoryFilter(filter: HistoryFilter) {
+        historyFilter.value = filter
+    }
 
     fun updateDebugSearchQuery(query: String) {
         debugSearchQuery.value = query
@@ -207,6 +215,7 @@ data class MainUiState(
     val updateState: AppUpdateState = AppUpdateState.Idle,
     val webhookTests: Map<String, WebhookTestState> = emptyMap(),
     val historySearchQuery: String = "",
+    val historyFilter: HistoryFilter = HistoryFilter.All,
     val debugSearchQuery: String = "",
     val notificationAccessGranted: Boolean = false,
     val ignoringBatteryOptimizations: Boolean = false,

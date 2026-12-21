@@ -52,6 +52,7 @@ class MainActivity : AppCompatActivity() {
                     debugLogs = debugLogs,
                     onSettingsChange = viewModel::updateSettings,
                     onHistorySearchChange = viewModel::updateHistorySearchQuery,
+                    onHistoryFilterChange = viewModel::updateHistoryFilter,
                     onDebugSearchChange = viewModel::updateDebugSearchQuery,
                     onOpenNotificationAccess = {
                         startActivitySafely(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))

@@ -44,6 +44,15 @@
     <string name="history_empty">No matching QRIS events yet.</string>
     <string name="history_loading_more">Loading more history...</string>
     <string name="history_error_more">Failed to load more history.</string>
+    <string name="history_in">Incoming</string>
+    <string name="history_out">Webhook</string>
+    <string name="history_test_badge">Test</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_failed">Failed</string>
+    <string name="history_filter_test">Test</string>
+    <string name="history_attempt_count">%1$d attempts</string>
+    <string name="detail_group_in">Incoming notification</string>
+    <string name="detail_group_out">Webhook delivery</string>
 
     <!-- Debug -->
     <string name="search_debug_logs">Search debug logs</string>

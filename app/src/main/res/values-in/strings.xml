@@ -44,6 +44,15 @@
     <string name="history_empty">Belum ada event QRIS yang cocok.</string>
     <string name="history_loading_more">Memuat riwayat lainnya...</string>
     <string name="history_error_more">Gagal memuat riwayat lainnya.</string>
+    <string name="history_in">Masuk</string>
+    <string name="history_out">Webhook</string>
+    <string name="history_test_badge">Tes</string>
+    <string name="history_filter_all">Semua</string>
+    <string name="history_filter_failed">Gagal</string>
+    <string name="history_filter_test">Tes</string>
+    <string name="history_attempt_count">%1$dx coba</string>
+    <string name="detail_group_in">Notifikasi masuk</string>
+    <string name="detail_group_out">Pengiriman webhook</string>
 
     <!-- Debug -->
     <string name="search_debug_logs">Cari log debug</string>

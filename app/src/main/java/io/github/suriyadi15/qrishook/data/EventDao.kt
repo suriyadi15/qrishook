@@ -20,7 +20,13 @@ interface EventDao {
     @Query(
         """
         SELECT * FROM qris_events
-        WHERE :query = ''
+        WHERE (
+            :filter = 'All'
+            OR (:filter = 'Failed' AND status = 'Failed')
+            OR (:filter = 'Test' AND type = 'qris.webhook.test')
+        )
+        AND (
+            :query = ''
             OR sourceApp LIKE '%' || :query || '%' COLLATE NOCASE
             OR sourcePackage LIKE '%' || :query || '%' COLLATE NOCASE
             OR merchantId LIKE '%' || :query || '%' COLLATE NOCASE
@@ -32,10 +38,11 @@ interface EventDao {
             OR status LIKE '%' || :query || '%' COLLATE NOCASE
             OR lastWebhookUrl LIKE '%' || :query || '%' COLLATE NOCASE
             OR CAST(amount AS TEXT) LIKE '%' || :query || '%'
+        )
         ORDER BY createdAtMillis DESC
         """,
     )
-    fun pagingSource(query: String): PagingSource<Int, EventEntity>
+    fun pagingSource(query: String, filter: String): PagingSource<Int, EventEntity>
 
     // Manual webhook tests are history-only; the worker must never retry them.
     @Query("SELECT * FROM qris_events WHERE status != 'Sent' AND type != 'qris.webhook.test' ORDER BY createdAtMillis ASC LIMIT :limit")

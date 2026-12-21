@@ -47,6 +47,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.text.style.TextOverflow
+import io.github.suriyadi15.qrishook.data.HistoryFilter
+import io.github.suriyadi15.qrishook.webhook.WebhookTestEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -99,6 +111,7 @@ fun QrisHookScreen(
     debugLogs: LazyPagingItems<DebugNotificationEntity>,
     onSettingsChange: (AppSettings) -> Unit,
     onHistorySearchChange: (String) -> Unit,
+    onHistoryFilterChange: (HistoryFilter) -> Unit,
     onDebugSearchChange: (String) -> Unit,
     onOpenNotificationAccess: () -> Unit,
     onOpenAppInfo: () -> Unit,
@@ -182,9 +195,11 @@ fun QrisHookScreen(
 
             MainDestination.History -> HistoryScreen(
                 searchQuery = state.historySearchQuery,
+                filter = state.historyFilter,
                 events = events,
                 contentPadding = padding,
                 onSearchChange = onHistorySearchChange,
+                onFilterChange = onHistoryFilterChange,
                 onEventClick = { selectedEvent = it },
             )
 
@@ -419,9 +434,11 @@ private fun SettingsScreen(
 @Composable
 private fun HistoryScreen(
     searchQuery: String,
+    filter: HistoryFilter,
     events: LazyPagingItems<EventEntity>,
     contentPadding: PaddingValues,
     onSearchChange: (String) -> Unit,
+    onFilterChange: (HistoryFilter) -> Unit,
     onEventClick: (EventEntity) -> Unit,
 ) {
     ScreenColumn(contentPadding) {
@@ -431,6 +448,23 @@ private fun HistoryScreen(
                 onValueChange = onSearchChange,
                 label = stringResource(R.string.search_history),
             )
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HistoryFilter.entries.forEach { option ->
+                    FilterChip(
+                        selected = filter == option,
+                        onClick = { onFilterChange(option) },
+                        label = { Text(stringResource(option.labelRes)) },
+                        leadingIcon = if (filter == option) {
+                            { Icon(Icons.Filled.Check, contentDescription = null) }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
         }
 
         when {
@@ -1223,46 +1257,141 @@ private fun DebugPayloadDialog(
     )
 }
 
+private val HistoryFilter.labelRes: Int
+    get() = when (this) {
+        HistoryFilter.All -> R.string.history_filter_all
+        HistoryFilter.Failed -> R.string.history_filter_failed
+        HistoryFilter.Test -> R.string.history_filter_test
+    }
+
+private val EventEntity.isTest: Boolean get() = type == WebhookTestEvent.TYPE
+
+/** Labelled IN/OUT header so direction never depends on position or colour alone. */
+@Composable
+private fun DirectionLabel(icon: ImageVector, text: String, trailing: String = "") {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.secondary,
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = text.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        if (trailing.isNotBlank()) {
+            Text(
+                text = " · $trailing",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TestBadge() {
+    Surface(
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Text(
+            text = stringResource(R.string.history_test_badge),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+    }
+}
+
+@Composable
+private fun DeliveryStatusLine(event: EventEntity) {
+    val (icon, color) = when (event.status) {
+        DeliveryStatus.Sent -> Icons.Filled.CheckCircle to MaterialTheme.colorScheme.primary
+        DeliveryStatus.Failed -> Icons.Filled.Warning to MaterialTheme.colorScheme.error
+        DeliveryStatus.Pending, DeliveryStatus.Sending -> Icons.Filled.Refresh to MaterialTheme.colorScheme.secondary
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = event.deliverySummary(),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+        )
+        if (event.attempts > 0) {
+            Text(
+                text = " · " + stringResource(R.string.history_attempt_count, event.attempts),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
+}
+
 @Composable
 private fun EventRow(
     event: EventEntity,
     onClick: () -> Unit,
 ) {
     Section(modifier = Modifier.clickable(onClick = onClick)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Rp${event.amount}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = event.sourceApp,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                val paymentDetail = listOfNotNull(event.senderName, event.paymentSource)
-                    .joinToString(separator = " - ")
-                if (paymentDetail.isNotBlank()) {
-                    Text(
-                        text = paymentDetail,
-                        style = MaterialTheme.typography.bodySmall,
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    DirectionLabel(
+                        icon = Icons.Filled.Notifications,
+                        text = stringResource(R.string.history_in),
+                        trailing = "${event.sourceApp} · ${formatMillis(event.createdAtMillis)}",
                     )
                 }
-                Text(
-                    text = event.title.ifBlank { event.text },
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                if (event.isTest) TestBadge()
             }
             Text(
-                text = event.deliverySummary(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                text = "Rp${event.amount}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
             )
+            val paymentDetail = listOfNotNull(event.senderName, event.paymentSource)
+                .filter { it.isNotBlank() }
+                .joinToString(separator = " - ")
+            if (paymentDetail.isNotBlank()) {
+                Text(text = paymentDetail, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                text = event.title.ifBlank { event.text },
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+
+            DirectionLabel(
+                icon = Icons.AutoMirrored.Filled.Send,
+                text = stringResource(R.string.history_out),
+            )
+            DeliveryStatusLine(event)
+            if (event.lastWebhookUrl.isNotBlank()) {
+                Text(
+                    text = event.lastWebhookUrl,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -1280,7 +1409,15 @@ private fun EventDetailDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(event.sourceApp) },
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(event.sourceApp, modifier = Modifier.weight(1f, fill = false))
+                if (event.isTest) {
+                    Spacer(Modifier.width(8.dp))
+                    TestBadge()
+                }
+            }
+        },
         text = {
             Column(
                 modifier = Modifier
@@ -1289,6 +1426,7 @@ private fun EventDetailDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                DirectionLabel(Icons.Filled.Notifications, stringResource(R.string.detail_group_in))
                 DetailSection(stringResource(R.string.detail_payment)) {
                     DetailLine(stringResource(R.string.detail_amount), "Rp${event.amount}")
                     DetailLine(stringResource(R.string.detail_merchant), event.merchantId)
@@ -1297,6 +1435,15 @@ private fun EventDetailDialog(
                     DetailLine(stringResource(R.string.detail_received), event.receivedAt)
                 }
 
+                DetailSection(stringResource(R.string.detail_notification)) {
+                    DetailLine(stringResource(R.string.detail_package), event.sourcePackage)
+                    DetailLine(stringResource(R.string.detail_title), event.title.ifBlank { "-" })
+                    DetailBlock(stringResource(R.string.detail_text), event.text.ifBlank { "-" })
+                    DetailBlock(stringResource(R.string.detail_big_text), event.bigText.ifBlank { "-" })
+                }
+
+                HorizontalDivider()
+                DirectionLabel(Icons.AutoMirrored.Filled.Send, stringResource(R.string.detail_group_out))
                 DetailSection(stringResource(R.string.detail_delivery)) {
                     DetailLine(stringResource(R.string.detail_status), event.status.label())
                     DetailLine(stringResource(R.string.detail_attempts), event.attempts.toString())
@@ -1322,13 +1469,6 @@ private fun EventDetailDialog(
                     attempts.forEachIndexed { index, attempt ->
                         AttemptLine(number = attempts.size - index, attempt = attempt)
                     }
-                }
-
-                DetailSection(stringResource(R.string.detail_notification)) {
-                    DetailLine(stringResource(R.string.detail_package), event.sourcePackage)
-                    DetailLine(stringResource(R.string.detail_title), event.title.ifBlank { "-" })
-                    DetailBlock(stringResource(R.string.detail_text), event.text.ifBlank { "-" })
-                    DetailBlock(stringResource(R.string.detail_big_text), event.bigText.ifBlank { "-" })
                 }
 
                 DetailSection(stringResource(R.string.detail_webhook_payload)) {

@@ -13,10 +13,10 @@ class EventRepository(
 ) : EventDeliveryStore {
     fun recentEvents(): Flow<List<EventEntity>> = eventDao.observeRecent()
 
-    fun pagedEvents(query: String): Flow<PagingData<EventEntity>> {
+    fun pagedEvents(query: String, filter: HistoryFilter): Flow<PagingData<EventEntity>> {
         return Pager(
             config = PagingConfig(pageSize = 30, initialLoadSize = 30),
-            pagingSourceFactory = { eventDao.pagingSource(query.trim()) },
+            pagingSourceFactory = { eventDao.pagingSource(query.trim(), filter.name) },
         ).flow
     }
 
@@ -66,6 +66,9 @@ class EventRepository(
         }
     }
 }
+
+/** History list filter; names are matched in [EventDao.pagingSource]. */
+enum class HistoryFilter { All, Failed, Test }
 
 interface EventDeliveryStore {
     suspend fun markSending(eventId: String)
