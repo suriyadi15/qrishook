@@ -9,7 +9,7 @@ object DanaMerchantParser : MerchantParser() {
     override val merchantPackages = listOf("id.dana")
 
     private val paymentPattern = Regex(
-        """(?im)^\s*Rp\.?\s*([0-9][0-9.,]*)\s+diterima\s+(?:DANA\s+Bisnis\b|di\s+\S)""",
+        """(?im)^\s*Rp\.?\s*([0-9][0-9.,]*)\s+diterima\s+(?:DANA\s+Bisnis\b|di\s+([^\n]*?\S))\.?\s*$""",
     )
     private val paymentTitle = Regex("""(?i)^\s*Pembayaran\s+Masuk\s*$""")
 
@@ -19,6 +19,8 @@ object DanaMerchantParser : MerchantParser() {
         val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
 
-        return QrisPaymentInfo(amount = amount)
+        val merchantName = match.groupValues[2].trim().ifBlank { null }
+
+        return QrisPaymentInfo(amount = amount, merchantName = merchantName)
     }
 }

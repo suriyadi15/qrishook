@@ -44,6 +44,9 @@ class NotificationFixturesTest {
             if (expected.has("sender_name")) {
                 assertEquals("${file.name}: sender", expected.getString("sender_name"), event.payment.senderName)
             }
+            if (expected.has("merchant_name")) {
+                assertEquals("${file.name}: merchant name", expected.getString("merchant_name"), event.payment.merchantName)
+            }
             if (expected.has("payment_source")) {
                 assertEquals("${file.name}: source", expected.getString("payment_source"), event.payment.paymentSource)
             }

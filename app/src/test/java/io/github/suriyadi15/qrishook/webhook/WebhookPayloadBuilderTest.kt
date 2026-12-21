@@ -38,7 +38,8 @@ class WebhookPayloadBuilderTest {
                     "\"amount\":10000," +
                     "\"currency\":\"IDR\"," +
                     "\"sender_name\":\"Sample Sender\"," +
-                    "\"payment_source\":\"Sample Source\"" +
+                    "\"payment_source\":\"Sample Source\"," +
+                    "\"merchant_name\":null" +
                     "}",
             ),
         )

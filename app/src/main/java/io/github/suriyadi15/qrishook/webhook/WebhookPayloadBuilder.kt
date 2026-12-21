@@ -26,6 +26,7 @@ object WebhookPayloadBuilder {
                         jsonField("currency", event.currency),
                         jsonNullableField("sender_name", event.senderName),
                         jsonNullableField("payment_source", event.paymentSource),
+                        jsonNullableField("merchant_name", event.merchantName),
                     ),
                 ),
                 jsonObjectField(

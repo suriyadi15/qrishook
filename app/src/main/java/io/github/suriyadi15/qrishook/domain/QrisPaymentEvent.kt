@@ -29,4 +29,6 @@ data class QrisPaymentInfo(
     val currency: String = "IDR",
     val senderName: String? = null,
     val paymentSource: String? = null,
+    /** Receiving outlet name shown by the merchant app (the user's own store), not the payer. */
+    val merchantName: String? = null,
 )

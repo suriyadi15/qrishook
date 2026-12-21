@@ -33,6 +33,7 @@ data class EventEntity(
     val createdAtMillis: Long,
     val updatedAtMillis: Long,
     val lastWebhookUrl: String = "",
+    val merchantName: String? = null,
 ) {
     companion object {
         fun fromEvent(event: QrisPaymentEvent): EventEntity {
@@ -50,6 +51,7 @@ data class EventEntity(
                 currency = event.payment.currency,
                 senderName = event.payment.senderName,
                 paymentSource = event.payment.paymentSource,
+                merchantName = event.payment.merchantName,
                 receivedAt = event.receivedAt.toString(),
                 status = DeliveryStatus.Pending,
                 attempts = 0,
@@ -80,6 +82,7 @@ data class EventEntity(
             currency = currency,
             senderName = senderName,
             paymentSource = paymentSource,
+            merchantName = merchantName,
         ),
         receivedAt = Instant.parse(receivedAt),
     )

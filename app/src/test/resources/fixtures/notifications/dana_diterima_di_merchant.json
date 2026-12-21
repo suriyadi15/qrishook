@@ -8,6 +8,7 @@
   },
   "expected": {
     "merchant_id": "dana_bisnis",
-    "amount": 4
+    "amount": 4,
+    "merchant_name": "Gabungin, Service"
   }
 }

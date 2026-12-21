@@ -29,6 +29,7 @@ class GoPayMerchantParserTest {
         val event = GoPayMerchantParser.parse(notification(text = sampleText(amount = "25.000")))
 
         assertEquals(25_000L, event?.payment?.amount)
+        assertEquals("SAMPLE MERCHANT", event?.payment?.merchantName)
     }
 
     @Test
