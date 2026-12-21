@@ -1,0 +1,13 @@
+{
+  "source_package": "id.dana",
+  "source_app": "DANA",
+  "text": {
+    "title": "Pembayaran Masuk",
+    "text": "Rp4 diterima di Gabungin, Service.",
+    "big_text": "Rp4 diterima di Gabungin, Service."
+  },
+  "expected": {
+    "merchant_id": "dana_bisnis",
+    "amount": 4
+  }
+}

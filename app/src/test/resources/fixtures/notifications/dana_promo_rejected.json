@@ -1,0 +1,10 @@
+{
+  "source_package": "id.dana",
+  "source_app": "DANA",
+  "text": {
+    "title": "Promo DANA",
+    "text": "Rp10.000 diterima di akunmu kalau transaksi hari ini.",
+    "big_text": null
+  },
+  "expected": null
+}

@@ -9,11 +9,13 @@ object GoPayMerchantParser : MerchantParser() {
     override val merchantPackages = listOf("com.gojek.gopaymerchant")
 
     private val paymentPattern = Regex(
-        """(?is)\bPembayaran\s+QRIS\b[^\n]*\bditerima\b.*?\bRp\.?\s*([0-9][0-9.,]*)\s+di\b""",
+        """(?im)^\s*Rp\.?\s*([0-9][0-9.,]*)\s+di\s+\S""",
     )
+    private val paymentTitle = Regex("""(?i)^\s*Pembayaran\s+QRIS\b.*\bditerima\s*$""")
 
     override fun parsePaymentInfo(notification: ObservedNotification): QrisPaymentInfo? {
-        val match = paymentPattern.find(notification.combinedText) ?: return null
+        if (!paymentTitle.matches(notification.title)) return null
+        val match = paymentPattern.find(notification.bodyText) ?: return null
         val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
 

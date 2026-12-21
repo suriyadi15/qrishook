@@ -15,8 +15,7 @@ object DanaMerchantParser : MerchantParser() {
 
     override fun parsePaymentInfo(notification: ObservedNotification): QrisPaymentInfo? {
         if (!paymentTitle.matches(notification.title)) return null
-        val body = listOf(notification.text, notification.bigText).joinToString("\n")
-        val match = paymentPattern.find(body) ?: return null
+        val match = paymentPattern.find(notification.bodyText) ?: return null
         val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
 

@@ -12,4 +12,10 @@ data class ObservedNotification(
         get() = listOf(title, text, bigText)
             .filter { it.isNotBlank() }
             .joinToString(separator = "\n")
+
+    /** Text and big text only, so title words cannot satisfy body patterns. */
+    val bodyText: String
+        get() = listOf(text, bigText)
+            .filter { it.isNotBlank() }
+            .joinToString(separator = "\n")
 }

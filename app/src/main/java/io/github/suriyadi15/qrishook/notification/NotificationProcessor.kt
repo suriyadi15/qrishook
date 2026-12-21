@@ -32,9 +32,13 @@ class NotificationProcessor(
                 return
             }
 
+            // Group summaries and ongoing notifications never carry a single transaction.
+            if (sbn.isOngoing || sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
+
             val observed = sbn.toObservedNotification()
             val parsers = MerchantRegistry.selectedParsers(settings.selectedMerchantIds)
             val events = graph.matcher.match(observed, parsers)
+                .filter { deduplicator.markNew(sbn.key, sbn.postTime, it.payment.amount) }
             if (events.isEmpty()) return
 
             var hasDeliveryFailure = false
@@ -82,5 +86,8 @@ class NotificationProcessor(
 
     private companion object {
         const val TAG = "QrisNotification"
+
+        // Shared across processor instances so a listener rebind keeps the history.
+        val deduplicator = RecentPaymentDeduplicator()
     }
 }

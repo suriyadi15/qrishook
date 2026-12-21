@@ -13,7 +13,7 @@ object BriMerchantParser : MerchantParser() {
     )
 
     override fun parsePaymentInfo(notification: ObservedNotification): QrisPaymentInfo? {
-        val match = paymentPattern.find(notification.combinedText) ?: return null
+        val match = paymentPattern.find(notification.bodyText) ?: return null
         val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
 

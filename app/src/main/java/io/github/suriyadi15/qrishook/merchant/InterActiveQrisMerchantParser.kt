@@ -9,11 +9,11 @@ object InterActiveQrisMerchantParser : MerchantParser() {
     override val merchantPackages = listOf("com.interactive.qrisid")
 
     private val paymentPattern = Regex(
-        """(?i)\bPembayaran\s+QRIS\s+sebesar\s+Rp\.?\s*([0-9][0-9.,]*)\s+(.+?)\s+-\s+(.+?)\s+telah\s+diterima\b""",
+        """(?im)^\s*Pembayaran\s+QRIS\s+sebesar\s+Rp\.?\s*([0-9][0-9.,]*)\s+(.+?)\s+-\s+(.+?)\s+telah\s+diterima\b""",
     )
 
     override fun parsePaymentInfo(notification: ObservedNotification): QrisPaymentInfo? {
-        val match = paymentPattern.find(notification.combinedText) ?: return null
+        val match = paymentPattern.find(notification.bodyText) ?: return null
         val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
         val senderName = match.groupValues[2].trim().ifBlank { null }
