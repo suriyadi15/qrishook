@@ -29,7 +29,7 @@
     <string name="nav_webhook">Webhook</string>
     <string name="nav_settings">Setelan</string>
     <string name="subtitle_webhook">Tujuan dan merchant</string>
-    <string name="subtitle_settings">Bahasa dan info aplikasi</string>
+    <string name="subtitle_settings">Bahasa, cadangan, dan info aplikasi</string>
     <string name="group_status">Status layanan</string>
     <string name="group_permissions">Izin sistem</string>
     <string name="group_destinations">Tujuan pengiriman</string>
@@ -114,6 +114,18 @@
     <string name="opensource_title">Open Source</string>
     <string name="opensource_desc">Lihat kode sumber, laporkan masalah, atau kontribusi parser merchant di GitHub.</string>
     <string name="github">GitHub</string>
+    <string name="backup_title">Cadangan setelan</string>
+    <string name="backup_desc">Simpan webhook, rute merchant, dan mode ke file JSON, atau pulihkan di HP lain. File berisi secret webhook, jadi jangan dibagikan.</string>
+    <string name="backup_export">Ekspor</string>
+    <string name="backup_import">Impor</string>
+    <string name="backup_import_confirm_title">Ganti setelan saat ini?</string>
+    <string name="backup_import_confirm_body">Impor mengganti semua webhook, rute merchant, dan mode dengan isi file. Riwayat tidak berubah.</string>
+    <string name="backup_import_confirm">Pilih file</string>
+    <string name="backup_export_done">Setelan berhasil diekspor</string>
+    <string name="backup_export_failed">Gagal menyimpan file</string>
+    <string name="backup_import_done">Setelan berhasil diimpor (%1$d webhook)</string>
+    <string name="backup_import_failed">Gagal membaca file</string>
+    <string name="backup_import_invalid">Bukan file cadangan QRISMON yang valid. Tidak ada yang diubah.</string>
     <string name="version_title">Versi Aplikasi</string>
     <string name="version_line">Versi %1$s (%2$d)</string>
     <string name="update_idle">Status pembaruan belum diperiksa.</string>

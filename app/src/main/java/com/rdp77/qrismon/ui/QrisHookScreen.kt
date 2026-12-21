@@ -129,6 +129,8 @@ fun QrisHookScreen(
     onOpenGitHub: () -> Unit,
     onCheckForUpdates: () -> Unit,
     onOpenUpdate: (String) -> Unit,
+    onExportSettings: () -> Unit,
+    onImportSettings: () -> Unit,
     onTestDelivery: () -> Unit,
     onTestWebhook: (WebhookEndpoint) -> Unit,
     onSimulatePayment: (NotificationProcessor.SimulationMode) -> Unit,
@@ -203,6 +205,8 @@ fun QrisHookScreen(
                 onOpenGitHub = onOpenGitHub,
                 onCheckForUpdates = onCheckForUpdates,
                 onOpenUpdate = onOpenUpdate,
+                onExportSettings = onExportSettings,
+                onImportSettings = onImportSettings,
             )
 
             MainDestination.History -> HistoryScreen(
@@ -439,9 +443,12 @@ private fun SettingsScreen(
     onOpenGitHub: () -> Unit,
     onCheckForUpdates: () -> Unit,
     onOpenUpdate: (String) -> Unit,
+    onExportSettings: () -> Unit,
+    onImportSettings: () -> Unit,
 ) {
     ScreenColumn(contentPadding) {
         item { LanguageSection() }
+        item { BackupSection(onExport = onExportSettings, onImport = onImportSettings) }
         item { GroupHeader(stringResource(R.string.group_about)) }
         item {
             AppVersionSection(
@@ -783,6 +790,45 @@ private fun QrisHookActiveSection(
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun BackupSection(
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+) {
+    var confirmImport by remember { mutableStateOf(false) }
+
+    Section {
+        Text(stringResource(R.string.backup_title), fontWeight = FontWeight.SemiBold)
+        Text(
+            stringResource(R.string.backup_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onExport) { Text(stringResource(R.string.backup_export)) }
+            OutlinedButton(onClick = { confirmImport = true }) { Text(stringResource(R.string.backup_import)) }
+        }
+    }
+
+    if (confirmImport) {
+        AlertDialog(
+            onDismissRequest = { confirmImport = false },
+            title = { Text(stringResource(R.string.backup_import_confirm_title)) },
+            text = { Text(stringResource(R.string.backup_import_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmImport = false
+                    onImport()
+                }) { Text(stringResource(R.string.backup_import_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmImport = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 }
 

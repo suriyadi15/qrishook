@@ -11,8 +11,13 @@ import com.rdp77.qrismon.data.AppSettings
 import com.rdp77.qrismon.data.HistoryFilter
 import com.rdp77.qrismon.data.HeartbeatLogEntity
 import com.rdp77.qrismon.data.DebugNotificationEntity
+import com.rdp77.qrismon.data.SettingsBackupCodec
+import com.rdp77.qrismon.data.SettingsImportResult
 import com.rdp77.qrismon.data.WebhookEndpoint
+import android.net.Uri
+import android.util.Log
 import android.widget.Toast
+import java.io.IOException
 import com.rdp77.qrismon.merchant.MerchantRegistry
 import com.rdp77.qrismon.notification.NotificationAccessHelper
 import com.rdp77.qrismon.notification.NotificationProcessor
@@ -39,6 +44,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val SEARCH_DEBOUNCE_MS = 300L
+private const val TAG = "MainViewModel"
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -99,6 +105,59 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 launch(Dispatchers.IO) { graph.heartbeatSender.sendAll() }
             }
         }
+    }
+
+    fun exportSettings(uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            val json = SettingsBackupCodec.encode(graph.settingsRepository.settings.first())
+            val written = fileAccess("export") {
+                val stream = app.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No output stream for $uri")
+                stream.bufferedWriter().use { it.write(json) }
+            }
+            showToast(app.getString(if (written != null) R.string.backup_export_done else R.string.backup_export_failed))
+        }
+    }
+
+    fun importSettings(uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            val json = fileAccess("import") {
+                val stream = app.contentResolver.openInputStream(uri) ?: throw IOException("No input stream for $uri")
+                stream.bufferedReader().use { it.readText() }
+            }
+            if (json == null) {
+                showToast(app.getString(R.string.backup_import_failed))
+                return@launch
+            }
+            when (val result = SettingsBackupCodec.decode(json)) {
+                is SettingsImportResult.Invalid -> {
+                    Log.w(TAG, "Settings import rejected: ${result.reason}")
+                    showToast(app.getString(R.string.backup_import_invalid))
+                }
+                is SettingsImportResult.Success -> {
+                    updateSettings(result.settings)
+                    showToast(app.getString(R.string.backup_import_done, result.settings.webhooks.size))
+                }
+            }
+        }
+    }
+
+    /** Runs a document read/write; null when the provider fails or revoked access. */
+    private inline fun <T> fileAccess(action: String, block: () -> T): T? {
+        return try {
+            block()
+        } catch (e: IOException) {
+            Log.w(TAG, "Settings $action failed", e)
+            null
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Settings $action denied", e)
+            null
+        }
+    }
+
+    private suspend fun showToast(message: String) {
+        withContext(Dispatchers.Main) { Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show() }
     }
 
     fun updateHistorySearchQuery(query: String) {

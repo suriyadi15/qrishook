@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.rdp77.qrismon.data.SettingsBackupCodec
 import com.rdp77.qrismon.notification.NotificationAccessHelper
 import com.rdp77.qrismon.ui.QrisHookScreen
 import com.rdp77.qrismon.ui.QrisHookTheme
@@ -33,6 +34,13 @@ class MainActivity : AppCompatActivity() {
     ) {
         refreshSystemAccessState()
     }
+
+    private val exportSettingsLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument(SettingsBackupCodec.MIME_TYPE),
+    ) { uri -> uri?.let(viewModel::exportSettings) }
+    private val importSettingsLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> uri?.let(viewModel::importSettings) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +79,11 @@ class MainActivity : AppCompatActivity() {
                         startActivitySafely(Intent(Intent.ACTION_VIEW, Uri.parse(PROJECT_URL)))
                     },
                     onCheckForUpdates = viewModel::checkForUpdates,
+                    onExportSettings = { exportSettingsLauncher.launch(SettingsBackupCodec.FILE_NAME) },
+                    // Some file managers label JSON as text/plain or octet-stream; the codec rejects non-backups.
+                    onImportSettings = {
+                        importSettingsLauncher.launch(arrayOf(SettingsBackupCodec.MIME_TYPE, "text/plain", "application/octet-stream"))
+                    },
                     onOpenUpdate = { url ->
                         startActivitySafely(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                     },
