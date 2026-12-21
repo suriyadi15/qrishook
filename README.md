@@ -305,6 +305,15 @@ Requirements: Android Studio or a configured Android SDK, and JDK 17 or newer.
 ./gradlew testDebugUnitTest    # unit tests
 ```
 
+Shortcuts:
+
+```bash
+scripts/run-debug.sh            # build, install, launch on device, follow logcat
+scripts/run-debug.sh -s SERIAL  # pick a device when several are connected
+scripts/build-apk.sh            # tests + debug APK → dist/
+scripts/build-apk.sh release    # tests + release APK → dist/ (needs keystore env vars)
+```
+
 ## Automated Releases
 
 The release workflow runs only when a version tag (`vX.Y.Z`) is pushed. It uses the tag as the app version, builds a signed release APK, creates a GitHub Release with generated notes, and uploads the APK. Branch pushes do not trigger a release.
