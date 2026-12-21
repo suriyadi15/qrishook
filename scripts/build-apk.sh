@@ -15,8 +15,8 @@ case "$TYPE" in
   *) echo "Usage: $0 [debug|release]" >&2; exit 1 ;;
 esac
 
-# Version from the latest vX.Y.Z tag (override with ANDROID_VERSION_NAME).
-TAG=$(git describe --tags --abbrev=0 --match 'v*.*.*' 2>/dev/null || true)
+# Version from the latest vX.Y.Z or X.Y.Z tag (override with ANDROID_VERSION_NAME).
+TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*.*.*' --match '[0-9]*.*.*' 2>/dev/null || true)
 export ANDROID_VERSION_NAME=${ANDROID_VERSION_NAME:-${TAG#v}}
 [ -n "$ANDROID_VERSION_NAME" ] && echo "Version: $ANDROID_VERSION_NAME"
 

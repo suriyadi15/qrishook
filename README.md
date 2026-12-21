@@ -327,7 +327,7 @@ scripts/build-apk.sh release    # tests + release APK → dist/ (keystore env va
 
 ## Automated Releases
 
-The release workflow runs only when a version tag (`vX.Y.Z`) is pushed. It uses the tag as the app version (versionCode = MAJOR*10000 + MINOR*100 + PATCH), builds a release APK (signed with the `ANDROID_KEYSTORE_*` secrets, or the debug key if they are missing), creates a GitHub Release with generated notes, and uploads the APK. Branch pushes do not trigger a release.
+The release workflow runs only when a version tag (`vX.Y.Z` or `X.Y.Z`) is pushed. It uses the tag as the app version (versionCode = MAJOR*10000 + MINOR*100 + PATCH), builds a release APK (signed with the `ANDROID_KEYSTORE_*` secrets, or the debug key if they are missing), creates a GitHub Release with generated notes, and uploads the APK. Branch pushes do not trigger a release.
 
 ```mermaid
 flowchart LR
