@@ -228,7 +228,7 @@ Turn on **Heartbeat** in a webhook's editor and, every 10 minutes while QRISMON 
 { "listener": true, "battery": true, "overlay": false, "screen": true, "batt": 87, "sent_at": 1766299200000 }
 ```
 
-`listener` = QRISMON active and notification access granted, `battery` = battery optimization exempt, `overlay` = draw-over-apps permission, `screen` = screen on, `batt` = battery percent. Heartbeats stop when QRISMON is turned off, so the server can alert when none arrives for, say, 25 minutes. Failed heartbeats are not retried and never affect payment delivery. Every send (success or failure) is stored locally for 7 days: the webhook card shows the latest result, and the webhook editor lists the last 50 with HTTP code or error, listener state, and battery level. Doze can delay a heartbeat on an idle phone, so allow some slack.
+`listener` = QRISMON active and notification access granted, `battery` = battery optimization exempt, `overlay` = draw-over-apps permission, `screen` = screen on, `batt` = battery percent. Heartbeats stop when QRISMON is turned off, so the server can alert when none arrives for, say, 25 minutes. Failed heartbeats are not retried and never affect payment delivery. Every send (success or failure) is stored locally for 7 days: the webhook card shows the latest result, and the **History** tab lists each one (filter **Heartbeat**) with HTTP code or error, listener state, and battery level. Doze can delay a heartbeat on an idle phone, so allow some slack.
 
 ### Test event
 

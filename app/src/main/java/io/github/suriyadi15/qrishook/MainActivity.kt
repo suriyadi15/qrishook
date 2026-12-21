@@ -41,14 +41,14 @@ class MainActivity : AppCompatActivity() {
         setContent {
             QrisHookTheme {
                 val state by viewModel.uiState.collectAsState()
-                val events = viewModel.pagedEvents.collectAsLazyPagingItems()
+                val history = viewModel.pagedHistory.collectAsLazyPagingItems()
                 val debugLogs = viewModel.pagedDebugLogs.collectAsLazyPagingItems()
                 QrisHookScreen(
                     state = state.copy(
                         notificationAccessGranted = notificationAccessGranted,
                         ignoringBatteryOptimizations = ignoringBatteryOptimizations,
                     ),
-                    events = events,
+                    history = history,
                     debugLogs = debugLogs,
                     onSettingsChange = viewModel::updateSettings,
                     onHistorySearchChange = viewModel::updateHistorySearchQuery,
@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
                     onSimulatePayment = viewModel::simulatePayment,
                     onClearDebugLogs = viewModel::clearDebugLogs,
                     eventAttempts = viewModel::eventAttempts,
-                    heartbeatHistory = viewModel::heartbeatHistory,
+                    eventFlow = viewModel::event,
                 )
             }
         }

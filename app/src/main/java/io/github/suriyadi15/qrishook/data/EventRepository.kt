@@ -13,12 +13,14 @@ class EventRepository(
 ) : EventDeliveryStore {
     fun recentEvents(): Flow<List<EventEntity>> = eventDao.observeRecent()
 
-    fun pagedEvents(query: String, filter: HistoryFilter): Flow<PagingData<EventEntity>> {
+    fun pagedHistory(query: String, filter: HistoryFilter): Flow<PagingData<HistoryItem>> {
         return Pager(
             config = PagingConfig(pageSize = 30, initialLoadSize = 30),
-            pagingSourceFactory = { eventDao.pagingSource(query.trim(), filter.name) },
+            pagingSourceFactory = { eventDao.historySource(query.trim(), filter.name) },
         ).flow
     }
+
+    fun event(eventId: String): Flow<EventEntity?> = eventDao.observeEvent(eventId)
 
     suspend fun enqueue(event: QrisPaymentEvent): EventEntity {
         val entity = EventEntity.fromEvent(event)
@@ -67,8 +69,37 @@ class EventRepository(
     }
 }
 
-/** History list filter; names are matched in [EventDao.pagingSource]. */
-enum class HistoryFilter { All, Failed, Test }
+/** History list filter; names are matched in [EventDao.historySource]. */
+enum class HistoryFilter { All, In, Out, Heartbeat, Failed }
+
+enum class HistoryKind { IN, OUT, HEARTBEAT }
+
+/** One History row. Which fields are set depends on [kind], see [EventDao.historySource]. */
+data class HistoryItem(
+    val kind: HistoryKind,
+    val itemKey: String,
+    /** Set for IN and OUT; opens the event detail. */
+    val eventId: String?,
+    val atMillis: Long,
+    /** IN: source app. OUT and HEARTBEAT: webhook name. */
+    val title: String,
+    /** IN: notification title or text. OUT and HEARTBEAT: target URL. */
+    val subtitle: String,
+    val amount: Long?,
+    val sender: String?,
+    val success: Boolean,
+    val responseCode: Int?,
+    val error: String,
+    val isTest: Boolean,
+    /** IN only. */
+    val deliveryStatus: DeliveryStatus?,
+    /** IN only. */
+    val attempts: Int?,
+    /** HEARTBEAT only. */
+    val listener: Boolean?,
+    /** HEARTBEAT only. */
+    val batt: Int?,
+)
 
 interface EventDeliveryStore {
     suspend fun markSending(eventId: String)

@@ -24,7 +24,7 @@
     <string name="nav_history">Riwayat</string>
     <string name="nav_debug">Debug</string>
     <string name="subtitle_home">Notifikasi QRIS ke webhook</string>
-    <string name="subtitle_history">Event QRIS yang cocok</string>
+    <string name="subtitle_history">Pembayaran, kiriman webhook, heartbeat</string>
     <string name="subtitle_debug">Payload notifikasi mentah</string>
     <string name="nav_webhook">Webhook</string>
     <string name="nav_settings">Setelan</string>
@@ -41,7 +41,7 @@
     <string name="search_history">Cari riwayat</string>
     <string name="history_loading">Memuat riwayat...</string>
     <string name="history_error">Gagal memuat riwayat.</string>
-    <string name="history_empty">Belum ada event QRIS yang cocok.</string>
+    <string name="history_empty">Belum ada riwayat yang cocok.</string>
     <string name="history_loading_more">Memuat riwayat lainnya...</string>
     <string name="history_error_more">Gagal memuat riwayat lainnya.</string>
     <string name="history_in">Masuk</string>
@@ -49,7 +49,6 @@
     <string name="history_test_badge">Tes</string>
     <string name="history_filter_all">Semua</string>
     <string name="history_filter_failed">Gagal</string>
-    <string name="history_filter_test">Tes</string>
     <string name="history_attempt_count">%1$dx coba</string>
     <string name="detail_group_in">Notifikasi masuk</string>
     <string name="detail_group_out">Pengiriman webhook</string>
@@ -227,8 +226,12 @@
     <string name="heartbeat_waiting">♥ Heartbeat: menunggu kiriman pertama</string>
     <string name="heartbeat_ok">Heartbeat %1$s OK (HTTP %2$d)</string>
     <string name="heartbeat_fail">Heartbeat %1$s gagal: %2$s</string>
-    <string name="heartbeat_history_title">Riwayat heartbeat (7 hari terakhir)</string>
     <string name="heartbeat_listener_on">Listener aktif</string>
     <string name="heartbeat_listener_off">Listener mati</string>
     <string name="heartbeat_batt">Baterai %1$d%%</string>
+    <string name="history_filter_in">Masuk</string>
+    <string name="history_filter_out">Keluar</string>
+    <string name="history_filter_heartbeat">Heartbeat</string>
+    <string name="history_heartbeat">Heartbeat</string>
+    <string name="history_delivery">Webhook: %1$s</string>
 </resources>

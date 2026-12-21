@@ -67,9 +67,6 @@ interface HeartbeatLogDao {
     @Query("DELETE FROM heartbeat_logs WHERE sentAtMillis < :before")
     suspend fun deleteOlderThan(before: Long)
 
-    @Query("SELECT * FROM heartbeat_logs WHERE webhookId = :webhookId ORDER BY sentAtMillis DESC, id DESC LIMIT :limit")
-    fun observe(webhookId: String, limit: Int): Flow<List<HeartbeatLogEntity>>
-
     @Query("SELECT * FROM heartbeat_logs WHERE id IN (SELECT MAX(id) FROM heartbeat_logs GROUP BY webhookId)")
     fun observeLatest(): Flow<List<HeartbeatLogEntity>>
 }

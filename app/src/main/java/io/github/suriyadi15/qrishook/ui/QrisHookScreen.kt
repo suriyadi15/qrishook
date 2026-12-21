@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -50,6 +51,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
@@ -89,7 +91,8 @@ import io.github.suriyadi15.qrishook.data.AppSettings
 import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.EventEntity
 import io.github.suriyadi15.qrishook.data.WebhookAttemptEntity
-import io.github.suriyadi15.qrishook.data.HeartbeatLogEntity
+import io.github.suriyadi15.qrishook.data.HistoryItem
+import io.github.suriyadi15.qrishook.data.HistoryKind
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import kotlinx.coroutines.flow.Flow
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
@@ -108,7 +111,7 @@ private const val PRIVACY_POLICY_URL = "https://github.com/suriyadi15/qrishook#p
 @Composable
 fun QrisHookScreen(
     state: MainUiState,
-    events: LazyPagingItems<EventEntity>,
+    history: LazyPagingItems<HistoryItem>,
     debugLogs: LazyPagingItems<DebugNotificationEntity>,
     onSettingsChange: (AppSettings) -> Unit,
     onHistorySearchChange: (String) -> Unit,
@@ -125,11 +128,11 @@ fun QrisHookScreen(
     onSimulatePayment: () -> Unit,
     onClearDebugLogs: () -> Unit,
     eventAttempts: (String) -> Flow<List<WebhookAttemptEntity>>,
-    heartbeatHistory: (String) -> Flow<List<HeartbeatLogEntity>>,
+    eventFlow: (String) -> Flow<EventEntity?>,
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.Home) }
     var selectedDebugLog by remember { mutableStateOf<DebugNotificationEntity?>(null) }
-    var selectedEvent by remember { mutableStateOf<EventEntity?>(null) }
+    var selectedEventId by remember { mutableStateOf<String?>(null) }
     var requestParserLog by remember { mutableStateOf<DebugNotificationEntity?>(null) }
 
     Scaffold(
@@ -185,7 +188,6 @@ fun QrisHookScreen(
                 onTestDelivery = onTestDelivery,
                 onTestWebhook = onTestWebhook,
                 onSimulatePayment = onSimulatePayment,
-                heartbeatHistory = heartbeatHistory,
             )
 
             MainDestination.Settings -> SettingsScreen(
@@ -199,11 +201,11 @@ fun QrisHookScreen(
             MainDestination.History -> HistoryScreen(
                 searchQuery = state.historySearchQuery,
                 filter = state.historyFilter,
-                events = events,
+                items = history,
                 contentPadding = padding,
                 onSearchChange = onHistorySearchChange,
                 onFilterChange = onHistoryFilterChange,
-                onEventClick = { selectedEvent = it },
+                onEventClick = { selectedEventId = it },
             )
 
             MainDestination.Debug -> DebugModeScreen(
@@ -236,12 +238,15 @@ fun QrisHookScreen(
         )
     }
 
-    selectedEvent?.let { event ->
-        EventDetailDialog(
-            event = event,
-            attemptsFlow = eventAttempts,
-            onDismiss = { selectedEvent = null },
-        )
+    selectedEventId?.let { eventId ->
+        val event by remember(eventId) { eventFlow(eventId) }.collectAsState(initial = null)
+        event?.let {
+            EventDetailDialog(
+                event = it,
+                attemptsFlow = eventAttempts,
+                onDismiss = { selectedEventId = null },
+            )
+        }
     }
 }
 
@@ -360,7 +365,6 @@ private fun WebhookScreen(
     onTestDelivery: () -> Unit,
     onTestWebhook: (WebhookEndpoint) -> Unit,
     onSimulatePayment: () -> Unit,
-    heartbeatHistory: (String) -> Flow<List<HeartbeatLogEntity>>,
 ) {
     var editorTarget by remember { mutableStateOf<WebhookEditorTarget?>(null) }
 
@@ -407,7 +411,6 @@ private fun WebhookScreen(
             testState = state.webhookTests[target.endpoint.id],
             onSettingsChange = onSettingsChange,
             onTest = onTestWebhook,
-            heartbeatHistory = heartbeatHistory,
             onDismiss = { editorTarget = null },
         )
     }
@@ -441,11 +444,11 @@ private fun SettingsScreen(
 private fun HistoryScreen(
     searchQuery: String,
     filter: HistoryFilter,
-    events: LazyPagingItems<EventEntity>,
+    items: LazyPagingItems<HistoryItem>,
     contentPadding: PaddingValues,
     onSearchChange: (String) -> Unit,
     onFilterChange: (HistoryFilter) -> Unit,
-    onEventClick: (EventEntity) -> Unit,
+    onEventClick: (String) -> Unit,
 ) {
     ScreenColumn(contentPadding) {
         item {
@@ -457,7 +460,10 @@ private fun HistoryScreen(
         }
 
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            ) {
                 HistoryFilter.entries.forEach { option ->
                     FilterChip(
                         selected = filter == option,
@@ -474,28 +480,25 @@ private fun HistoryScreen(
         }
 
         when {
-            events.loadState.refresh is LoadState.Loading -> {
+            items.loadState.refresh is LoadState.Loading -> {
                 item { EmptyState(stringResource(R.string.history_loading)) }
             }
 
-            events.loadState.refresh is LoadState.Error -> {
+            items.loadState.refresh is LoadState.Error -> {
                 item { EmptyState(stringResource(R.string.history_error)) }
             }
 
-            events.itemCount == 0 -> {
+            items.itemCount == 0 -> {
                 item { EmptyState(stringResource(R.string.history_empty)) }
             }
 
             else -> {
                 items(
-                    count = events.itemCount,
-                    key = { index -> events[index]?.eventId ?: "event-placeholder-$index" },
+                    count = items.itemCount,
+                    key = { index -> items[index]?.itemKey ?: "history-placeholder-$index" },
                 ) { index ->
-                    events[index]?.let { event ->
-                        EventRow(
-                            event = event,
-                            onClick = { onEventClick(event) },
-                        )
+                    items[index]?.let { item ->
+                        HistoryRow(item = item, onEventClick = onEventClick)
                     }
                 }
             }
@@ -503,7 +506,7 @@ private fun HistoryScreen(
 
         item {
             AppendState(
-                loadState = events.loadState.append,
+                loadState = items.loadState.append,
                 loadingText = stringResource(R.string.history_loading_more),
                 errorText = stringResource(R.string.history_error_more),
             )
@@ -1266,8 +1269,10 @@ private fun DebugPayloadDialog(
 private val HistoryFilter.labelRes: Int
     get() = when (this) {
         HistoryFilter.All -> R.string.history_filter_all
+        HistoryFilter.In -> R.string.history_filter_in
+        HistoryFilter.Out -> R.string.history_filter_out
+        HistoryFilter.Heartbeat -> R.string.history_filter_heartbeat
         HistoryFilter.Failed -> R.string.history_filter_failed
-        HistoryFilter.Test -> R.string.history_filter_test
     }
 
 private val EventEntity.isTest: Boolean get() = type == WebhookTestEvent.TYPE
@@ -1318,88 +1323,134 @@ private fun TestBadge() {
 }
 
 @Composable
-private fun DeliveryStatusLine(event: EventEntity) {
-    val (icon, color) = when (event.status) {
-        DeliveryStatus.Sent -> Icons.Filled.CheckCircle to MaterialTheme.colorScheme.primary
-        DeliveryStatus.Failed -> Icons.Filled.Warning to MaterialTheme.colorScheme.error
-        DeliveryStatus.Pending, DeliveryStatus.Sending -> Icons.Filled.Refresh to MaterialTheme.colorScheme.secondary
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = event.deliverySummary(),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-        )
-        if (event.attempts > 0) {
-            Text(
-                text = " · " + stringResource(R.string.history_attempt_count, event.attempts),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
-            )
+private fun HistoryRow(item: HistoryItem, onEventClick: (String) -> Unit) {
+    val clickable = item.eventId?.let { id -> Modifier.clickable { onEventClick(id) } } ?: Modifier
+    Section(modifier = clickable) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    val (icon, label) = when (item.kind) {
+                        HistoryKind.IN -> Icons.Filled.Notifications to R.string.history_in
+                        HistoryKind.OUT -> Icons.AutoMirrored.Filled.Send to R.string.history_out
+                        HistoryKind.HEARTBEAT -> Icons.Filled.Favorite to R.string.history_heartbeat
+                    }
+                    DirectionLabel(
+                        icon = icon,
+                        text = stringResource(label),
+                        trailing = "${item.title} · ${formatMillis(item.atMillis)}",
+                    )
+                }
+                if (item.isTest) TestBadge()
+            }
+            when (item.kind) {
+                HistoryKind.IN -> IncomingBody(item)
+                HistoryKind.OUT -> OutgoingBody(item)
+                HistoryKind.HEARTBEAT -> HeartbeatBody(item)
+            }
         }
     }
 }
 
 @Composable
-private fun EventRow(
-    event: EventEntity,
-    onClick: () -> Unit,
-) {
-    Section(modifier = Modifier.clickable(onClick = onClick)) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    DirectionLabel(
-                        icon = Icons.Filled.Notifications,
-                        text = stringResource(R.string.history_in),
-                        trailing = "${event.sourceApp} · ${formatMillis(event.createdAtMillis)}",
-                    )
-                }
-                if (event.isTest) TestBadge()
-            }
-            Text(
-                text = "Rp${event.amount}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            val paymentDetail = listOfNotNull(event.senderName, event.paymentSource)
-                .filter { it.isNotBlank() }
-                .joinToString(separator = " - ")
-            if (paymentDetail.isNotBlank()) {
-                Text(text = paymentDetail, style = MaterialTheme.typography.bodySmall)
-            }
-            Text(
-                text = event.title.ifBlank { event.text },
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
-
-            DirectionLabel(
-                icon = Icons.AutoMirrored.Filled.Send,
-                text = stringResource(R.string.history_out),
-            )
-            DeliveryStatusLine(event)
-            if (event.lastWebhookUrl.isNotBlank()) {
-                Text(
-                    text = event.lastWebhookUrl,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+private fun AmountLines(item: HistoryItem) {
+    item.amount?.let {
+        Text(text = "Rp$it", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
+    item.sender?.takeIf { it.isNotBlank() }?.let {
+        Text(text = it, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun IncomingBody(item: HistoryItem) {
+    AmountLines(item)
+    Text(
+        text = item.subtitle,
+        style = MaterialTheme.typography.bodySmall,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+    val status = item.deliveryStatus ?: return
+    val (icon, color) = when (status) {
+        DeliveryStatus.Sent -> Icons.Filled.CheckCircle to MaterialTheme.colorScheme.primary
+        DeliveryStatus.Failed -> Icons.Filled.Warning to MaterialTheme.colorScheme.error
+        DeliveryStatus.Pending, DeliveryStatus.Sending -> Icons.Filled.Refresh to MaterialTheme.colorScheme.secondary
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        val code = item.responseCode?.let { " $it" }.orEmpty()
+        val attempts = item.attempts?.takeIf { it > 0 }
+            ?.let { " · " + stringResource(R.string.history_attempt_count, it) }.orEmpty()
+        Text(
+            text = stringResource(R.string.history_delivery, status.label() + code) + attempts,
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+        )
+    }
+}
+
+/** ✓/✗ plus HTTP code or error, shared by webhook sends and heartbeats. */
+@Composable
+private fun ResultLine(item: HistoryItem) {
+    val (icon, color) = if (item.success) {
+        Icons.Filled.CheckCircle to MaterialTheme.colorScheme.primary
+    } else {
+        Icons.Filled.Warning to MaterialTheme.colorScheme.error
+    }
+    val text = if (item.success) {
+        stringResource(R.string.status_sent) + (item.responseCode?.let { " · HTTP $it" }.orEmpty())
+    } else {
+        stringResource(R.string.status_failed) + (item.responseCode?.let { " · HTTP $it" }.orEmpty()) +
+            item.error.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun UrlLine(url: String) {
+    if (url.isBlank()) return
+    Text(
+        text = url,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.secondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun OutgoingBody(item: HistoryItem) {
+    ResultLine(item)
+    AmountLines(item)
+    UrlLine(item.subtitle)
+}
+
+@Composable
+private fun HeartbeatBody(item: HistoryItem) {
+    ResultLine(item)
+    val listenerOn = item.listener == true
+    Text(
+        text = stringResource(if (listenerOn) R.string.heartbeat_listener_on else R.string.heartbeat_listener_off) +
+            (item.batt?.takeIf { it >= 0 }?.let { " · " + stringResource(R.string.heartbeat_batt, it) }.orEmpty()),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (listenerOn) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+    )
+    UrlLine(item.subtitle)
 }
 
 @Composable
@@ -1556,12 +1607,6 @@ private fun DeliveryStatus.label(): String {
             DeliveryStatus.Failed -> R.string.status_failed
         },
     )
-}
-
-@Composable
-private fun EventEntity.deliverySummary(): String {
-    val label = status.label()
-    return lastResponseCode?.let { "$label $it" } ?: label
 }
 
 private fun formatMillis(millis: Long): String {

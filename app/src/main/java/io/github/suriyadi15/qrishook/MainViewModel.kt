@@ -55,10 +55,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         checkForUpdates()
     }
 
-    val pagedEvents = historySearchQuery
+    val pagedHistory = historySearchQuery
         .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS }
         .combine(historyFilter, ::Pair)
-        .flatMapLatest { (query, filter) -> graph.eventRepository.pagedEvents(query, filter) }
+        .flatMapLatest { (query, filter) -> graph.eventRepository.pagedHistory(query, filter) }
         .cachedIn(viewModelScope)
 
     val pagedDebugLogs = debugSearchQuery
@@ -107,7 +107,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun eventAttempts(eventId: String) = graph.eventRepository.attempts(eventId)
 
-    fun heartbeatHistory(webhookId: String) = graph.heartbeatSender.history(webhookId)
+    fun event(eventId: String) = graph.eventRepository.event(eventId)
 
     fun updateHistoryFilter(filter: HistoryFilter) {
         historyFilter.value = filter

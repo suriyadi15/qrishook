@@ -24,7 +24,7 @@
     <string name="nav_history">History</string>
     <string name="nav_debug">Debug</string>
     <string name="subtitle_home">QRIS notification to webhook</string>
-    <string name="subtitle_history">Matched QRIS events</string>
+    <string name="subtitle_history">Payments, webhook sends, heartbeats</string>
     <string name="subtitle_debug">Raw notification payloads</string>
     <string name="nav_webhook">Webhook</string>
     <string name="nav_settings">Settings</string>
@@ -41,7 +41,7 @@
     <string name="search_history">Search history</string>
     <string name="history_loading">Loading history...</string>
     <string name="history_error">Failed to load history.</string>
-    <string name="history_empty">No matching QRIS events yet.</string>
+    <string name="history_empty">Nothing in history matches yet.</string>
     <string name="history_loading_more">Loading more history...</string>
     <string name="history_error_more">Failed to load more history.</string>
     <string name="history_in">Incoming</string>
@@ -49,7 +49,6 @@
     <string name="history_test_badge">Test</string>
     <string name="history_filter_all">All</string>
     <string name="history_filter_failed">Failed</string>
-    <string name="history_filter_test">Test</string>
     <string name="history_attempt_count">%1$d attempts</string>
     <string name="detail_group_in">Incoming notification</string>
     <string name="detail_group_out">Webhook delivery</string>
@@ -228,8 +227,12 @@
     <string name="heartbeat_waiting">♥ Heartbeat: waiting for first send</string>
     <string name="heartbeat_ok">Heartbeat %1$s OK (HTTP %2$d)</string>
     <string name="heartbeat_fail">Heartbeat %1$s failed: %2$s</string>
-    <string name="heartbeat_history_title">Heartbeat history (last 7 days)</string>
     <string name="heartbeat_listener_on">Listener on</string>
     <string name="heartbeat_listener_off">Listener off</string>
     <string name="heartbeat_batt">Battery %1$d%%</string>
+    <string name="history_filter_in">Incoming</string>
+    <string name="history_filter_out">Outgoing</string>
+    <string name="history_filter_heartbeat">Heartbeat</string>
+    <string name="history_heartbeat">Heartbeat</string>
+    <string name="history_delivery">Webhook: %1$s</string>
 </resources>

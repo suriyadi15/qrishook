@@ -17,32 +17,58 @@ interface EventDao {
     @Query("SELECT * FROM qris_events ORDER BY createdAtMillis DESC LIMIT :limit")
     fun observeRecent(limit: Int = 50): Flow<List<EventEntity>>
 
+    /**
+     * History timeline: incoming notifications, every webhook send, and every heartbeat in one
+     * list. Manual test events have no incoming row; their send shows under Out with isTest.
+     * [filter] is a [HistoryFilter] name.
+     */
     @Query(
         """
-        SELECT * FROM qris_events
+        SELECT kind, itemKey, eventId, atMillis, title, subtitle, amount, sender, success,
+            responseCode, error, isTest, deliveryStatus, attempts, listener, batt
+        FROM (
+            SELECT 'IN' AS kind, 'in:' || eventId AS itemKey, eventId, createdAtMillis AS atMillis,
+                sourceApp AS title, CASE WHEN title = '' THEN text ELSE title END AS subtitle,
+                amount, TRIM(COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '')) AS sender,
+                CASE WHEN status = 'Failed' THEN 0 ELSE 1 END AS success, lastResponseCode AS responseCode,
+                lastError AS error, 0 AS isTest, status AS deliveryStatus, attempts,
+                NULL AS listener, NULL AS batt,
+                sourceApp || ' ' || sourcePackage || ' ' || merchantId || ' ' || title || ' ' || text || ' '
+                    || bigText || ' ' || COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '') || ' '
+                    || status || ' ' || CAST(amount AS TEXT) AS haystack
+            FROM qris_events
+            WHERE type != 'qris.webhook.test'
+            UNION ALL
+            SELECT 'OUT', 'out:' || a.id, a.eventId, a.attemptedAtMillis,
+                a.webhookName, a.webhookUrl,
+                e.amount, TRIM(COALESCE(e.senderName, '') || ' ' || COALESCE(e.paymentSource, '')),
+                a.success, a.responseCode, a.error, e.type = 'qris.webhook.test', NULL, NULL,
+                NULL, NULL,
+                a.webhookName || ' ' || a.webhookUrl || ' ' || a.error || ' ' || e.sourceApp || ' '
+                    || COALESCE(e.senderName, '') || ' ' || CAST(e.amount AS TEXT)
+            FROM webhook_attempts a JOIN qris_events e ON e.eventId = a.eventId
+            UNION ALL
+            SELECT 'HEARTBEAT', 'hb:' || id, NULL, sentAtMillis,
+                webhookName, url, NULL, NULL, success, responseCode, error, 0, NULL, NULL,
+                listener, batt,
+                'heartbeat ' || webhookName || ' ' || url || ' ' || error
+            FROM heartbeat_logs
+        )
         WHERE (
             :filter = 'All'
-            OR (:filter = 'Failed' AND status = 'Failed')
-            OR (:filter = 'Test' AND type = 'qris.webhook.test')
+            OR (:filter = 'In' AND kind = 'IN')
+            OR (:filter = 'Out' AND kind = 'OUT')
+            OR (:filter = 'Heartbeat' AND kind = 'HEARTBEAT')
+            OR (:filter = 'Failed' AND kind != 'IN' AND success = 0)
         )
-        AND (
-            :query = ''
-            OR sourceApp LIKE '%' || :query || '%' COLLATE NOCASE
-            OR sourcePackage LIKE '%' || :query || '%' COLLATE NOCASE
-            OR merchantId LIKE '%' || :query || '%' COLLATE NOCASE
-            OR title LIKE '%' || :query || '%' COLLATE NOCASE
-            OR text LIKE '%' || :query || '%' COLLATE NOCASE
-            OR bigText LIKE '%' || :query || '%' COLLATE NOCASE
-            OR senderName LIKE '%' || :query || '%' COLLATE NOCASE
-            OR paymentSource LIKE '%' || :query || '%' COLLATE NOCASE
-            OR status LIKE '%' || :query || '%' COLLATE NOCASE
-            OR lastWebhookUrl LIKE '%' || :query || '%' COLLATE NOCASE
-            OR CAST(amount AS TEXT) LIKE '%' || :query || '%'
-        )
-        ORDER BY createdAtMillis DESC
+        AND (:query = '' OR haystack LIKE '%' || :query || '%')
+        ORDER BY atMillis DESC, itemKey DESC
         """,
     )
-    fun pagingSource(query: String, filter: String): PagingSource<Int, EventEntity>
+    fun historySource(query: String, filter: String): PagingSource<Int, HistoryItem>
+
+    @Query("SELECT * FROM qris_events WHERE eventId = :eventId")
+    fun observeEvent(eventId: String): Flow<EventEntity?>
 
     // Manual webhook tests are history-only; the worker must never retry them.
     @Query("SELECT * FROM qris_events WHERE status != 'Sent' AND type != 'qris.webhook.test' ORDER BY createdAtMillis ASC LIMIT :limit")

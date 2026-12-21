@@ -46,7 +46,6 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +71,6 @@ import io.github.suriyadi15.qrishook.webhook.WebhookSecretGenerator
 import io.github.suriyadi15.qrishook.webhook.WebhookUrlValidation
 import io.github.suriyadi15.qrishook.webhook.WebhookUrlValidator
 import java.util.Date
-import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
 internal data class WebhookEditorTarget(
@@ -252,43 +250,6 @@ private fun HeartbeatLine(log: HeartbeatLogEntity?) {
         "✗ " + stringResource(R.string.heartbeat_fail, time, log.error) to MaterialTheme.colorScheme.error
     }
     Text(text, style = MaterialTheme.typography.labelMedium, color = color)
-}
-
-/** Last heartbeats of one webhook, newest first. Hidden until there is at least one. */
-@Composable
-private fun HeartbeatHistory(webhookId: String, historyFlow: (String) -> Flow<List<HeartbeatLogEntity>>) {
-    val logs by remember(webhookId) { historyFlow(webhookId) }.collectAsState(initial = emptyList())
-    if (logs.isEmpty()) return
-    val context = LocalContext.current
-    val format = remember(context) { DateFormat.getDateFormat(context) to DateFormat.getTimeFormat(context) }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.heartbeat_history_title), fontWeight = FontWeight.SemiBold)
-        logs.forEach { log ->
-            val date = Date(log.sentAtMillis)
-            val result = if (log.success) {
-                "✓ HTTP ${log.responseCode ?: 0}"
-            } else {
-                "✗ " + log.error
-            }
-            val device = stringResource(
-                if (log.listener) R.string.heartbeat_listener_on else R.string.heartbeat_listener_off,
-            ) + " · " + stringResource(R.string.heartbeat_batt, log.batt)
-            Column {
-                Text(
-                    "${format.first.format(date)} ${format.second.format(date)}  $result",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (log.success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    device,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (log.listener) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
-                )
-            }
-        }
-    }
 }
 
 @Composable
@@ -473,7 +434,6 @@ internal fun WebhookEditorSheet(
     testState: WebhookTestState?,
     onSettingsChange: (AppSettings) -> Unit,
     onTest: (WebhookEndpoint) -> Unit,
-    heartbeatHistory: (String) -> Flow<List<HeartbeatLogEntity>>,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -638,7 +598,6 @@ internal fun WebhookEditorSheet(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            if (!target.isNew) HeartbeatHistory(id, heartbeatHistory)
 
             Text(
                 stringResource(R.string.webhook_merchants_title),

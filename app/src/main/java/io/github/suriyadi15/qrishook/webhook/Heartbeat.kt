@@ -64,8 +64,6 @@ class HeartbeatSender(
     /** Latest heartbeat per webhook id. */
     val latest: Flow<Map<String, HeartbeatLogEntity>> = logDao.observeLatest().map { logs -> logs.associateBy { it.webhookId } }
 
-    fun history(webhookId: String, limit: Int = 50): Flow<List<HeartbeatLogEntity>> = logDao.observe(webhookId, limit)
-
     /** Sends one heartbeat to every webhook that has it enabled. Failures never throw. */
     suspend fun sendAll() {
         val settings = settingsRepository.settings.first()
