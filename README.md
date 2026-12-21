@@ -42,7 +42,8 @@ QRISMON is a native Android Kotlin app that watches QRIS payment notifications f
 - One History timeline for incoming payments, outgoing webhook sends, and heartbeats, with filters (All, Incoming, Outgoing, Heartbeat, Failed), search, and Clear History.
 - Payment simulation (In, Out, All) to test the pipeline without a real transaction.
 - Debug mode for capturing raw notification payloads from selected apps.
-- Five tabs: Home (status and permissions), Webhook (webhooks, merchants, simulation), History, Debug, Settings (language, about, update check).
+- Settings backup: export webhooks, merchant routing, and modes to a JSON file and import them on another phone.
+- Five tabs: Home (status and permissions), Webhook (webhooks, merchants, simulation), History, Debug, Settings (language, backup, about, update check).
 
 ## Setup
 
@@ -50,7 +51,8 @@ QRISMON is a native Android Kotlin app that watches QRIS payment notifications f
 2. **Enable notification access.** Android settings → *Notification access* → turn on **QRISMON**.
 3. **Add a webhook.** In the **Webhook** tab, tap **Add webhook**, enter a name, URL, and optional secret (sent as `X-Webhook-Secret`). Tap **Send test** to check that your server replies with 2xx.
 4. **Select merchants.** Tick the merchant apps to monitor. In the webhook editor, choose which merchants go to that webhook. Merchants without a choice use the **default** webhook.
-5. **Turn on `QRISMON Active`** in **Home**. Without it, no notification is processed.\n6. Optional: **Simulate All** in the Webhook tab to check the full path.
+5. **Turn on `QRISMON Active`** in **Home**. Without it, no notification is processed.
+6. Optional: **Simulate All** in the Webhook tab to check the full path.
 
 > [!TIP]
 > Use HTTPS in production. Debug builds allow HTTP for local testing; release builds do not.
@@ -64,6 +66,7 @@ QRISMON is a native Android Kotlin app that watches QRIS payment notifications f
 | Webhook payload, multiple webhooks, retry, example receiver | [docs/webhook.md](docs/webhook.md) |
 | Heartbeat | [docs/heartbeat.md](docs/heartbeat.md) |
 | History | [docs/history.md](docs/history.md) |
+| Backup and restore settings | [docs/backup.md](docs/backup.md) |
 | Test event and payment simulation | [docs/testing.md](docs/testing.md) |
 | Supported merchants, requests, adding a parser | [docs/merchants.md](docs/merchants.md) |
 | Build and automated releases | [docs/build-and-release.md](docs/build-and-release.md) |
