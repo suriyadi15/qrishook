@@ -221,4 +221,15 @@
     <string name="mode_off_on">Still ignored; no debug logs are captured.</string>
     <string name="mode_on_off">Matching QRIS notifications are parsed and sent to the webhook.</string>
     <string name="mode_on_on">Raw notifications from selected apps are saved to Debug Logs; webhook delivery is skipped.</string>
+    <string name="heartbeat_switch">Heartbeat</string>
+    <string name="heartbeat_helper">Every 10 minutes while QRISMON is active, POST device status (listener, battery, screen, battery level) so your server knows this phone is alive.</string>
+    <string name="heartbeat_url_label">Heartbeat URL (optional)</string>
+    <string name="heartbeat_url_helper">Empty = derived from the webhook URL (shown in the field). Same X-Webhook-Secret header.</string>
+    <string name="heartbeat_waiting">♥ Heartbeat: waiting for first send</string>
+    <string name="heartbeat_ok">Heartbeat %1$s OK (HTTP %2$d)</string>
+    <string name="heartbeat_fail">Heartbeat %1$s failed: %2$s</string>
+    <string name="heartbeat_history_title">Heartbeat history (last 7 days)</string>
+    <string name="heartbeat_listener_on">Listener on</string>
+    <string name="heartbeat_listener_off">Listener off</string>
+    <string name="heartbeat_batt">Battery %1$d%%</string>
 </resources>

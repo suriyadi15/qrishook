@@ -14,7 +14,9 @@ object WebhookSettingsCodec {
                     .put("id", endpoint.id)
                     .put("name", endpoint.name)
                     .put("url", endpoint.url)
-                    .put("secret", endpoint.secret),
+                    .put("secret", endpoint.secret)
+                    .put("heartbeatEnabled", endpoint.heartbeatEnabled)
+                    .put("heartbeatUrl", endpoint.heartbeatUrl),
             )
         }
         return array.toString()
@@ -32,6 +34,8 @@ object WebhookSettingsCodec {
                     name = item.optString("name"),
                     url = item.optString("url"),
                     secret = item.optString("secret"),
+                    heartbeatEnabled = item.optBoolean("heartbeatEnabled"),
+                    heartbeatUrl = item.optString("heartbeatUrl"),
                 )
             }
         }.getOrDefault(emptyList())

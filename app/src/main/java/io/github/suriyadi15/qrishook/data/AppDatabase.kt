@@ -7,14 +7,15 @@ import androidx.room.TypeConverters
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 
 @Database(
-    entities = [EventEntity::class, DebugNotificationEntity::class, WebhookAttemptEntity::class],
-    version = 8,
+    entities = [EventEntity::class, DebugNotificationEntity::class, WebhookAttemptEntity::class, HeartbeatLogEntity::class],
+    version = 9,
     exportSchema = false,
 )
 @TypeConverters(AppTypeConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun eventDao(): EventDao
     abstract fun debugNotificationDao(): DebugNotificationDao
+    abstract fun heartbeatLogDao(): HeartbeatLogDao
 }
 
 class AppTypeConverters {

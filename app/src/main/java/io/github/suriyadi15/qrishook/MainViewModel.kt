@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import io.github.suriyadi15.qrishook.data.AppSettings
 import io.github.suriyadi15.qrishook.data.HistoryFilter
+import io.github.suriyadi15.qrishook.data.HeartbeatLogEntity
 import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import android.widget.Toast
@@ -20,6 +21,7 @@ import java.util.UUID
 import kotlinx.coroutines.withContext
 import io.github.suriyadi15.qrishook.notification.WatcherForegroundService
 import io.github.suriyadi15.qrishook.update.AppUpdateState
+import io.github.suriyadi15.qrishook.webhook.HeartbeatUrl
 import io.github.suriyadi15.qrishook.webhook.WebhookResult
 import io.github.suriyadi15.qrishook.webhook.WebhookTestEvent
 import io.github.suriyadi15.qrishook.worker.WebhookDeliveryWorker
@@ -69,8 +71,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         installedApps,
         combine(historySearchQuery, historyFilter, ::Pair),
         debugSearchQuery,
-        combine(updateState, webhookTests, ::Pair),
-    ) { settings, apps, (historyQuery, filter), debugQuery, (update, tests) ->
+        combine(updateState, webhookTests, graph.heartbeatSender.latest, ::Triple),
+    ) { settings, apps, (historyQuery, filter), debugQuery, (update, tests, heartbeats) ->
         MainUiState(
             settings = settings,
             installedApps = apps,
@@ -79,6 +81,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             debugSearchQuery = debugQuery,
             updateState = update,
             webhookTests = tests,
+            heartbeats = heartbeats,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -88,8 +91,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateSettings(settings: AppSettings) {
         viewModelScope.launch {
+            val previous = graph.settingsRepository.settings.first()
             graph.settingsRepository.updateSettings(settings)
             applyQrisHookActiveState(settings.qrisHookActive && NotificationAccessHelper.isGranted(getApplication()))
+            // Fresh heartbeat right after it is enabled or re-pointed, instead of waiting 10 minutes.
+            if (settings.heartbeatTargets() != previous.heartbeatTargets()) {
+                launch(Dispatchers.IO) { graph.heartbeatSender.sendAll() }
+            }
         }
     }
 
@@ -98,6 +106,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun eventAttempts(eventId: String) = graph.eventRepository.attempts(eventId)
+
+    fun heartbeatHistory(webhookId: String) = graph.heartbeatSender.history(webhookId)
 
     fun updateHistoryFilter(filter: HistoryFilter) {
         historyFilter.value = filter
@@ -209,6 +219,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 }
 
+private fun AppSettings.heartbeatTargets() = webhooks
+    .filter { it.heartbeatEnabled }
+    .map { Triple(it.id, HeartbeatUrl.resolve(it), it.secret) }
+
 data class MainUiState(
     val settings: AppSettings = AppSettings(),
     val installedApps: List<InstalledAppInfo> = emptyList(),
@@ -216,6 +230,7 @@ data class MainUiState(
     val appVersionCode: Int = BuildConfig.VERSION_CODE,
     val updateState: AppUpdateState = AppUpdateState.Idle,
     val webhookTests: Map<String, WebhookTestState> = emptyMap(),
+    val heartbeats: Map<String, HeartbeatLogEntity> = emptyMap(),
     val historySearchQuery: String = "",
     val historyFilter: HistoryFilter = HistoryFilter.All,
     val debugSearchQuery: String = "",

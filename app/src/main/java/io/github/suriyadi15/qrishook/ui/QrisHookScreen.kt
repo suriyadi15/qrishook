@@ -89,6 +89,7 @@ import io.github.suriyadi15.qrishook.data.AppSettings
 import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.EventEntity
 import io.github.suriyadi15.qrishook.data.WebhookAttemptEntity
+import io.github.suriyadi15.qrishook.data.HeartbeatLogEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import kotlinx.coroutines.flow.Flow
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
@@ -124,6 +125,7 @@ fun QrisHookScreen(
     onSimulatePayment: () -> Unit,
     onClearDebugLogs: () -> Unit,
     eventAttempts: (String) -> Flow<List<WebhookAttemptEntity>>,
+    heartbeatHistory: (String) -> Flow<List<HeartbeatLogEntity>>,
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.Home) }
     var selectedDebugLog by remember { mutableStateOf<DebugNotificationEntity?>(null) }
@@ -183,6 +185,7 @@ fun QrisHookScreen(
                 onTestDelivery = onTestDelivery,
                 onTestWebhook = onTestWebhook,
                 onSimulatePayment = onSimulatePayment,
+                heartbeatHistory = heartbeatHistory,
             )
 
             MainDestination.Settings -> SettingsScreen(
@@ -357,6 +360,7 @@ private fun WebhookScreen(
     onTestDelivery: () -> Unit,
     onTestWebhook: (WebhookEndpoint) -> Unit,
     onSimulatePayment: () -> Unit,
+    heartbeatHistory: (String) -> Flow<List<HeartbeatLogEntity>>,
 ) {
     var editorTarget by remember { mutableStateOf<WebhookEditorTarget?>(null) }
 
@@ -366,6 +370,7 @@ private fun WebhookScreen(
             WebhookSection(
                 settings = state.settings,
                 tests = state.webhookTests,
+                heartbeats = state.heartbeats,
                 onAddWebhook = { editorTarget = WebhookEditorTarget.forNew() },
                 onEditWebhook = { editorTarget = WebhookEditorTarget.forId(state.settings, it) },
                 onRetryPending = onTestDelivery,
@@ -402,6 +407,7 @@ private fun WebhookScreen(
             testState = state.webhookTests[target.endpoint.id],
             onSettingsChange = onSettingsChange,
             onTest = onTestWebhook,
+            heartbeatHistory = heartbeatHistory,
             onDismiss = { editorTarget = null },
         )
     }

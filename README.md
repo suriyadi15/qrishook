@@ -55,6 +55,7 @@ QRISMON is a native Android Kotlin app that watches QRIS payment notifications f
 - Notification monitoring with `NotificationListenerService`.
 - Backend-agnostic webhook delivery using JSON `POST` requests.
 - Multiple webhooks: route each merchant to its own webhook URL (several merchants can share one), each with its own optional `X-Webhook-Secret` header.
+- Per-webhook heartbeat: each webhook can get a device status ping every 10 minutes (PayListen-compatible).
 - Built-in English and Indonesian UI, selectable in the app or following the system language.
 - Merchant-specific parsers for package matching and QRIS payment extraction.
 - Duplicate notifications are ignored, and group summary or ongoing notifications are skipped.
@@ -218,6 +219,16 @@ X-Webhook-Secret: your-secret
 ### Multiple webhooks
 
 You can add several webhooks and route each merchant to one of them. One webhook may receive several merchants (for example BRI and GoPay to the same server), and merchants without a choice use the **default** webhook. A merchant with neither is not sent, and the Home screen shows a warning. The event detail shows the URL that was last used.
+
+### Heartbeat
+
+Turn on **Heartbeat** in a webhook's editor and, every 10 minutes while QRISMON is active, the app sends a `POST` to that webhook's heartbeat URL. Each webhook has its own switch and URL, so one phone can report to several servers. Leave the URL empty to derive it PayListen-style: everything before the last `/api/` of the webhook URL plus `/api/pay/heartbeat` (`https://example.com/api/webhook` → `https://example.com/api/pay/heartbeat`), or the origin plus `/api/pay/heartbeat` when the URL has no `/api/`. The same `X-Webhook-Secret` header is sent.
+
+```json
+{ "listener": true, "battery": true, "overlay": false, "screen": true, "batt": 87, "sent_at": 1766299200000 }
+```
+
+`listener` = QRISMON active and notification access granted, `battery` = battery optimization exempt, `overlay` = draw-over-apps permission, `screen` = screen on, `batt` = battery percent. Heartbeats stop when QRISMON is turned off, so the server can alert when none arrives for, say, 25 minutes. Failed heartbeats are not retried and never affect payment delivery. Every send (success or failure) is stored locally for 7 days: the webhook card shows the latest result, and the webhook editor lists the last 50 with HTTP code or error, listener state, and battery level. Doze can delay a heartbeat on an idle phone, so allow some slack.
 
 ### Test event
 

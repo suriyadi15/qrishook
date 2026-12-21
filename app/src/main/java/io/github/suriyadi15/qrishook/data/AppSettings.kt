@@ -5,6 +5,9 @@ data class WebhookEndpoint(
     val name: String,
     val url: String,
     val secret: String = "",
+    val heartbeatEnabled: Boolean = false,
+    /** Blank = derived from [url], see HeartbeatUrl.resolve. */
+    val heartbeatUrl: String = "",
 )
 
 data class AppSettings(

@@ -3,6 +3,7 @@ package io.github.suriyadi15.qrishook.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,12 +63,16 @@ import io.github.suriyadi15.qrishook.BuildConfig
 import io.github.suriyadi15.qrishook.R
 import io.github.suriyadi15.qrishook.WebhookTestState
 import io.github.suriyadi15.qrishook.data.AppSettings
+import io.github.suriyadi15.qrishook.data.HeartbeatLogEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
+import io.github.suriyadi15.qrishook.webhook.HeartbeatUrl
 import io.github.suriyadi15.qrishook.webhook.WebhookResult
 import io.github.suriyadi15.qrishook.webhook.WebhookSecretGenerator
 import io.github.suriyadi15.qrishook.webhook.WebhookUrlValidation
 import io.github.suriyadi15.qrishook.webhook.WebhookUrlValidator
+import java.util.Date
+import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
 internal data class WebhookEditorTarget(
@@ -109,6 +115,7 @@ private fun copyToClipboard(context: Context, label: String, value: String) {
 internal fun WebhookSection(
     settings: AppSettings,
     tests: Map<String, WebhookTestState>,
+    heartbeats: Map<String, HeartbeatLogEntity>,
     onAddWebhook: () -> Unit,
     onEditWebhook: (String?) -> Unit,
     onRetryPending: () -> Unit,
@@ -130,6 +137,7 @@ internal fun WebhookSection(
                         endpoint = endpoint,
                         settings = settings,
                         testState = tests[endpoint.id],
+                        heartbeat = heartbeats[endpoint.id],
                         onClick = { onEditWebhook(endpoint.id) },
                     )
                 }
@@ -170,6 +178,7 @@ private fun WebhookRow(
     endpoint: WebhookEndpoint,
     settings: AppSettings,
     testState: WebhookTestState?,
+    heartbeat: HeartbeatLogEntity?,
     onClick: () -> Unit,
 ) {
     val isDefault = settings.defaultWebhookId == endpoint.id
@@ -221,6 +230,63 @@ private fun WebhookRow(
                 }
             }
             TestResultLine(testState = testState, currentUrl = endpoint.url)
+            if (endpoint.heartbeatEnabled) HeartbeatLine(heartbeat)
+        }
+    }
+}
+
+@Composable
+private fun HeartbeatLine(log: HeartbeatLogEntity?) {
+    if (log == null) {
+        Text(
+            stringResource(R.string.heartbeat_waiting),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        return
+    }
+    val time = DateFormat.getTimeFormat(LocalContext.current).format(Date(log.sentAtMillis))
+    val (text, color) = if (log.success) {
+        "♥ " + stringResource(R.string.heartbeat_ok, time, log.responseCode ?: 0) to MaterialTheme.colorScheme.primary
+    } else {
+        "✗ " + stringResource(R.string.heartbeat_fail, time, log.error) to MaterialTheme.colorScheme.error
+    }
+    Text(text, style = MaterialTheme.typography.labelMedium, color = color)
+}
+
+/** Last heartbeats of one webhook, newest first. Hidden until there is at least one. */
+@Composable
+private fun HeartbeatHistory(webhookId: String, historyFlow: (String) -> Flow<List<HeartbeatLogEntity>>) {
+    val logs by remember(webhookId) { historyFlow(webhookId) }.collectAsState(initial = emptyList())
+    if (logs.isEmpty()) return
+    val context = LocalContext.current
+    val format = remember(context) { DateFormat.getDateFormat(context) to DateFormat.getTimeFormat(context) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.heartbeat_history_title), fontWeight = FontWeight.SemiBold)
+        logs.forEach { log ->
+            val date = Date(log.sentAtMillis)
+            val result = if (log.success) {
+                "✓ HTTP ${log.responseCode ?: 0}"
+            } else {
+                "✗ " + log.error
+            }
+            val device = stringResource(
+                if (log.listener) R.string.heartbeat_listener_on else R.string.heartbeat_listener_off,
+            ) + " · " + stringResource(R.string.heartbeat_batt, log.batt)
+            Column {
+                Text(
+                    "${format.first.format(date)} ${format.second.format(date)}  $result",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (log.success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    device,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (log.listener) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 }
@@ -407,6 +473,7 @@ internal fun WebhookEditorSheet(
     testState: WebhookTestState?,
     onSettingsChange: (AppSettings) -> Unit,
     onTest: (WebhookEndpoint) -> Unit,
+    heartbeatHistory: (String) -> Flow<List<HeartbeatLogEntity>>,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -423,9 +490,16 @@ internal fun WebhookEditorSheet(
         mutableStateOf(settings.defaultWebhookId == id || (target.isNew && settings.webhooks.isEmpty()))
     }
     var confirmDelete by remember(id) { mutableStateOf(false) }
+    var heartbeatEnabled by remember(id) { mutableStateOf(initial.heartbeatEnabled) }
+    var heartbeatUrl by remember(id) { mutableStateOf(initial.heartbeatUrl) }
 
     val validation = WebhookUrlValidator.validate(url, allowCleartext = BuildConfig.DEBUG)
-    val canSave = validation is WebhookUrlValidation.Valid || validation is WebhookUrlValidation.Insecure
+    val heartbeatValidation = heartbeatUrl.takeIf { heartbeatEnabled && it.isNotBlank() }
+        ?.let { WebhookUrlValidator.validate(it, allowCleartext = BuildConfig.DEBUG) }
+    val heartbeatUrlOk = heartbeatValidation == null ||
+        heartbeatValidation is WebhookUrlValidation.Valid || heartbeatValidation is WebhookUrlValidation.Insecure
+    val canSave = (validation is WebhookUrlValidation.Valid || validation is WebhookUrlValidation.Insecure) &&
+        heartbeatUrlOk
     val testing = testState is WebhookTestState.Sending
 
     fun currentEndpoint() = WebhookEndpoint(
@@ -433,6 +507,8 @@ internal fun WebhookEditorSheet(
         name = name.trim().ifBlank { WebhookUrlValidator.displayHost(url) },
         url = url.trim(),
         secret = secret.trim(),
+        heartbeatEnabled = heartbeatEnabled,
+        heartbeatUrl = heartbeatUrl.trim(),
     )
 
     ModalBottomSheet(
@@ -525,6 +601,44 @@ internal fun WebhookEditorSheet(
                     }
                 }
             }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(stringResource(R.string.heartbeat_switch), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.heartbeat_helper),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
+                Switch(checked = heartbeatEnabled, onCheckedChange = { heartbeatEnabled = it })
+            }
+            if (heartbeatEnabled) {
+                val derived = HeartbeatUrl.resolve(currentEndpoint().copy(heartbeatUrl = ""))
+                OutlinedTextField(
+                    value = heartbeatUrl,
+                    onValueChange = { heartbeatUrl = it },
+                    label = { Text(stringResource(R.string.heartbeat_url_label)) },
+                    placeholder = { Text(derived, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    singleLine = true,
+                    isError = !heartbeatUrlOk,
+                    supportingText = {
+                        Text(
+                            if (heartbeatUrlOk) {
+                                stringResource(R.string.heartbeat_url_helper)
+                            } else {
+                                stringResource(R.string.webhook_url_invalid)
+                            },
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (!target.isNew) HeartbeatHistory(id, heartbeatHistory)
 
             Text(
                 stringResource(R.string.webhook_merchants_title),

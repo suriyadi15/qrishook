@@ -220,4 +220,15 @@
     <string name="mode_off_on">Tetap diabaikan; tidak ada log debug.</string>
     <string name="mode_on_off">Notifikasi QRIS yang cocok di-parse dan dikirim ke webhook.</string>
     <string name="mode_on_on">Notifikasi mentah dari aplikasi terpilih disimpan ke Log Debug; webhook dilewati.</string>
+    <string name="heartbeat_switch">Heartbeat</string>
+    <string name="heartbeat_helper">Tiap 10 menit selama QRISMON aktif, kirim POST status HP (listener, baterai, layar, level baterai) supaya server tahu HP ini masih hidup.</string>
+    <string name="heartbeat_url_label">URL heartbeat (opsional)</string>
+    <string name="heartbeat_url_helper">Kosong = diturunkan dari URL webhook (contoh di dalam kolom). Header X-Webhook-Secret yang sama.</string>
+    <string name="heartbeat_waiting">♥ Heartbeat: menunggu kiriman pertama</string>
+    <string name="heartbeat_ok">Heartbeat %1$s OK (HTTP %2$d)</string>
+    <string name="heartbeat_fail">Heartbeat %1$s gagal: %2$s</string>
+    <string name="heartbeat_history_title">Riwayat heartbeat (7 hari terakhir)</string>
+    <string name="heartbeat_listener_on">Listener aktif</string>
+    <string name="heartbeat_listener_off">Listener mati</string>
+    <string name="heartbeat_batt">Baterai %1$d%%</string>
 </resources>

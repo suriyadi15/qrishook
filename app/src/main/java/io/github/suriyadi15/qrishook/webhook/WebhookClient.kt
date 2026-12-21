@@ -33,8 +33,12 @@ class WebhookClient : WebhookSender {
         return post(endpoint, WebhookPayloadBuilder.build(event))
     }
 
+    fun sendHeartbeat(endpoint: WebhookEndpoint, payload: String): WebhookResult {
+        return postUnnamed(HeartbeatUrl.resolve(endpoint), endpoint.secret, payload).withName(endpoint.name)
+    }
+
     private fun post(endpoint: WebhookEndpoint, payload: String): WebhookResult {
-        return postUnnamed(endpoint, payload).withName(endpoint.name)
+        return postUnnamed(endpoint.url, endpoint.secret, payload).withName(endpoint.name)
     }
 
     private fun WebhookResult.withName(name: String): WebhookResult = when (this) {
@@ -42,8 +46,7 @@ class WebhookClient : WebhookSender {
         is WebhookResult.Failure -> copy(webhookName = name)
     }
 
-    private fun postUnnamed(endpoint: WebhookEndpoint, payload: String): WebhookResult {
-        val url = endpoint.url
+    private fun postUnnamed(url: String, secret: String, payload: String): WebhookResult {
         if (url.isBlank()) {
             return WebhookResult.Failure(
                 reason = "Webhook URL is not configured",
@@ -69,8 +72,8 @@ class WebhookClient : WebhookSender {
             )
         }
 
-        if (endpoint.secret.isNotBlank()) {
-            requestBuilder.header("X-Webhook-Secret", endpoint.secret)
+        if (secret.isNotBlank()) {
+            requestBuilder.header("X-Webhook-Secret", secret)
         }
 
         return runCatching {

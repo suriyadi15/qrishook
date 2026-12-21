@@ -16,8 +16,11 @@ import io.github.suriyadi15.qrishook.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import io.github.suriyadi15.qrishook.webhook.HEARTBEAT_INTERVAL_MS
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class WatcherForegroundService : Service() {
@@ -37,6 +40,15 @@ class WatcherForegroundService : Service() {
             )
         } else {
             startForeground(NOTIFICATION_ID, notification)
+        }
+        // Lives as long as the service: heartbeat stops when QRISMON is turned off,
+        // which is exactly the signal the server needs.
+        scope.launch {
+            val sender = AppGraph.get(applicationContext).heartbeatSender
+            while (isActive) {
+                runCatching { sender.sendAll() }
+                delay(HEARTBEAT_INTERVAL_MS)
+            }
         }
     }
 

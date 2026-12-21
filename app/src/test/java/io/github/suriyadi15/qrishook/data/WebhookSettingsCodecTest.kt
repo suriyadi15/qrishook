@@ -10,6 +10,7 @@ class WebhookSettingsCodecTest {
         val webhooks = listOf(
             WebhookEndpoint("a", "Server \"A\"", "https://a.test/hook?x=1", "s3cret"),
             WebhookEndpoint("b", "B", "https://b.test"),
+            WebhookEndpoint("c", "C", "https://c.test", heartbeatEnabled = true, heartbeatUrl = "https://c.test/hb"),
         )
 
         val decoded = WebhookSettingsCodec.decodeWebhooks(WebhookSettingsCodec.encodeWebhooks(webhooks))

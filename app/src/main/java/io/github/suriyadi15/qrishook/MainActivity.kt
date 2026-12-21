@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
                     onSimulatePayment = viewModel::simulatePayment,
                     onClearDebugLogs = viewModel::clearDebugLogs,
                     eventAttempts = viewModel::eventAttempts,
+                    heartbeatHistory = viewModel::heartbeatHistory,
                 )
             }
         }
