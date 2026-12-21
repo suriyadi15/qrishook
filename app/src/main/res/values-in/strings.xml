@@ -26,6 +26,16 @@
     <string name="subtitle_home">Notifikasi QRIS ke webhook</string>
     <string name="subtitle_history">Event QRIS yang cocok</string>
     <string name="subtitle_debug">Payload notifikasi mentah</string>
+    <string name="nav_webhook">Webhook</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="subtitle_webhook">Tujuan dan merchant</string>
+    <string name="subtitle_settings">Bahasa dan info aplikasi</string>
+    <string name="group_status">Status layanan</string>
+    <string name="group_permissions">Izin sistem</string>
+    <string name="group_destinations">Tujuan pengiriman</string>
+    <string name="group_testing">Uji coba</string>
+    <string name="group_debug">Pengaturan debug</string>
+    <string name="group_about">Tentang</string>
 
     <!-- History -->
     <string name="search_history">Cari riwayat</string>

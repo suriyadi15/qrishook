@@ -22,8 +22,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -155,12 +157,23 @@ fun QrisHookScreen(
                 onOpenNotificationAccess = onOpenNotificationAccess,
                 onOpenAppInfo = onOpenAppInfo,
                 onRequestIgnoreBatteryOptimizations = onRequestIgnoreBatteryOptimizations,
-                onOpenGitHub = onOpenGitHub,
-                onCheckForUpdates = onCheckForUpdates,
-                onOpenUpdate = onOpenUpdate,
+            )
+
+            MainDestination.Webhook -> WebhookScreen(
+                state = state,
+                contentPadding = padding,
+                onSettingsChange = onSettingsChange,
                 onTestDelivery = onTestDelivery,
                 onTestWebhook = onTestWebhook,
                 onSimulatePayment = onSimulatePayment,
+            )
+
+            MainDestination.Settings -> SettingsScreen(
+                state = state,
+                contentPadding = padding,
+                onOpenGitHub = onOpenGitHub,
+                onCheckForUpdates = onCheckForUpdates,
+                onOpenUpdate = onOpenUpdate,
             )
 
             MainDestination.History -> HistoryScreen(
@@ -219,16 +232,66 @@ private enum class MainDestination(
         subtitleRes = R.string.subtitle_home,
         icon = Icons.Filled.Home,
     ),
+    Webhook(
+        labelRes = R.string.nav_webhook,
+        subtitleRes = R.string.subtitle_webhook,
+        icon = Icons.AutoMirrored.Filled.Send,
+    ),
     History(
         labelRes = R.string.nav_history,
         subtitleRes = R.string.subtitle_history,
-        icon = Icons.Filled.Search,
+        icon = Icons.AutoMirrored.Filled.List,
     ),
     Debug(
         labelRes = R.string.nav_debug,
         subtitleRes = R.string.subtitle_debug,
+        icon = Icons.Filled.Build,
+    ),
+    Settings(
+        labelRes = R.string.nav_settings,
+        subtitleRes = R.string.subtitle_settings,
         icon = Icons.Filled.Settings,
     ),
+}
+
+/** Shared scrolling body for every tab, so spacing stays identical across screens. */
+@Composable
+private fun ScreenColumn(
+    contentPadding: PaddingValues,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+/** Small label that groups the cards below it into one context. */
+@Composable
+private fun GroupHeader(
+    text: String,
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit = {},
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+        )
+        trailing()
+    }
 }
 
 @Composable
@@ -239,22 +302,17 @@ private fun HomeScreen(
     onOpenNotificationAccess: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onRequestIgnoreBatteryOptimizations: () -> Unit,
-    onOpenGitHub: () -> Unit,
-    onCheckForUpdates: () -> Unit,
-    onOpenUpdate: (String) -> Unit,
-    onTestDelivery: () -> Unit,
-    onTestWebhook: (WebhookEndpoint) -> Unit,
-    onSimulatePayment: () -> Unit,
 ) {
-    var editorTarget by remember { mutableStateOf<WebhookEditorTarget?>(null) }
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(contentPadding),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    ScreenColumn(contentPadding) {
+        item { GroupHeader(stringResource(R.string.group_status)) }
+        item {
+            QrisHookActiveSection(
+                settings = state.settings,
+                notificationAccessGranted = state.notificationAccessGranted,
+                onSettingsChange = onSettingsChange,
+            )
+        }
+        item { GroupHeader(stringResource(R.string.group_permissions)) }
         item {
             AccessSection(
                 granted = state.notificationAccessGranted,
@@ -263,18 +321,27 @@ private fun HomeScreen(
             )
         }
         item {
-            QrisHookActiveSection(
-                settings = state.settings,
-                notificationAccessGranted = state.notificationAccessGranted,
-                onSettingsChange = onSettingsChange,
-            )
-        }
-        item {
             BatteryOptimizationSection(
                 ignoringBatteryOptimizations = state.ignoringBatteryOptimizations,
                 onRequestIgnoreBatteryOptimizations = onRequestIgnoreBatteryOptimizations,
             )
         }
+    }
+}
+
+@Composable
+private fun WebhookScreen(
+    state: MainUiState,
+    contentPadding: PaddingValues,
+    onSettingsChange: (AppSettings) -> Unit,
+    onTestDelivery: () -> Unit,
+    onTestWebhook: (WebhookEndpoint) -> Unit,
+    onSimulatePayment: () -> Unit,
+) {
+    var editorTarget by remember { mutableStateOf<WebhookEditorTarget?>(null) }
+
+    ScreenColumn(contentPadding) {
+        item { GroupHeader(stringResource(R.string.group_destinations)) }
         item {
             WebhookSection(
                 settings = state.settings,
@@ -284,6 +351,14 @@ private fun HomeScreen(
                 onRetryPending = onTestDelivery,
             )
         }
+        item {
+            MerchantSection(
+                settings = state.settings,
+                onSettingsChange = onSettingsChange,
+                onEditWebhook = { editorTarget = WebhookEditorTarget.forId(state.settings, it) },
+            )
+        }
+        item { GroupHeader(stringResource(R.string.group_testing)) }
         item {
             Section {
                 Text(stringResource(R.string.simulate_title), fontWeight = FontWeight.SemiBold)
@@ -297,28 +372,6 @@ private fun HomeScreen(
                     Text(stringResource(R.string.simulate_button))
                 }
             }
-        }
-        item {
-            MerchantSection(
-                settings = state.settings,
-                onSettingsChange = onSettingsChange,
-                onEditWebhook = { editorTarget = WebhookEditorTarget.forId(state.settings, it) },
-            )
-        }
-        item {
-            LanguageSection()
-        }
-        item {
-            OpenSourceSection(onOpenGitHub = onOpenGitHub)
-        }
-        item {
-            AppVersionSection(
-                versionName = state.appVersionName,
-                versionCode = state.appVersionCode,
-                updateState = state.updateState,
-                onCheckForUpdates = onCheckForUpdates,
-                onOpenUpdate = onOpenUpdate,
-            )
         }
     }
 
@@ -335,6 +388,30 @@ private fun HomeScreen(
 }
 
 @Composable
+private fun SettingsScreen(
+    state: MainUiState,
+    contentPadding: PaddingValues,
+    onOpenGitHub: () -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onOpenUpdate: (String) -> Unit,
+) {
+    ScreenColumn(contentPadding) {
+        item { LanguageSection() }
+        item { GroupHeader(stringResource(R.string.group_about)) }
+        item {
+            AppVersionSection(
+                versionName = state.appVersionName,
+                versionCode = state.appVersionCode,
+                updateState = state.updateState,
+                onCheckForUpdates = onCheckForUpdates,
+                onOpenUpdate = onOpenUpdate,
+            )
+        }
+        item { OpenSourceSection(onOpenGitHub = onOpenGitHub) }
+    }
+}
+
+@Composable
 private fun HistoryScreen(
     searchQuery: String,
     events: LazyPagingItems<EventEntity>,
@@ -342,13 +419,7 @@ private fun HistoryScreen(
     onSearchChange: (String) -> Unit,
     onEventClick: (EventEntity) -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(contentPadding),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    ScreenColumn(contentPadding) {
         item {
             SearchField(
                 value = searchQuery,
@@ -407,13 +478,8 @@ private fun DebugModeScreen(
 ) {
     var showAppPicker by remember { mutableStateOf(false) }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(contentPadding),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    ScreenColumn(contentPadding) {
+        item { GroupHeader(stringResource(R.string.group_debug)) }
         item {
             DebugSettingsSection(
                 settings = state.settings,
@@ -428,9 +494,11 @@ private fun DebugModeScreen(
             MerchantParserContributionSection()
         }
         item {
-            DebugLogHeader(
-                onClearDebugLogs = onClearDebugLogs,
-            )
+            GroupHeader(stringResource(R.string.debug_logs_title)) {
+                TextButton(onClick = onClearDebugLogs) {
+                    Text(stringResource(R.string.clear))
+                }
+            }
         }
         item {
             SearchField(
@@ -834,7 +902,7 @@ private fun ModeGuideSection(settings: AppSettings) {
                     .fillMaxWidth()
                     .padding(vertical = 2.dp)
                     .background(
-                        if (current) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                        if (current) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
                         RoundedCornerShape(8.dp),
                     )
                     .padding(8.dp),
@@ -880,33 +948,6 @@ private fun MerchantParserContributionSection() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary,
         )
-    }
-}
-
-@Composable
-private fun DebugLogHeader(
-    onClearDebugLogs: () -> Unit,
-) {
-    Section {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.debug_logs_title), fontWeight = FontWeight.SemiBold)
-                Text(
-                    stringResource(R.string.subtitle_debug),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            }
-            OutlinedButton(
-                onClick = onClearDebugLogs,
-            ) {
-                Text(stringResource(R.string.clear))
-            }
-        }
     }
 }
 
@@ -1019,25 +1060,17 @@ private fun DebugLogRow(
     log: DebugNotificationEntity,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.Start,
-        ) {
-            Text(log.sourceApp, fontWeight = FontWeight.Medium)
-            Text(
-                log.sourcePackage,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-            Text(
-                log.title.ifBlank { log.text }.ifBlank { formatMillis(log.capturedAtMillis) },
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+    Section(modifier = Modifier.clickable(onClick = onClick)) {
+        Text(log.sourceApp, fontWeight = FontWeight.Medium)
+        Text(
+            log.sourcePackage,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        Text(
+            log.title.ifBlank { log.text }.ifBlank { formatMillis(log.capturedAtMillis) },
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 

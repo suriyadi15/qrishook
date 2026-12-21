@@ -26,6 +26,16 @@
     <string name="subtitle_home">QRIS notification to webhook</string>
     <string name="subtitle_history">Matched QRIS events</string>
     <string name="subtitle_debug">Raw notification payloads</string>
+    <string name="nav_webhook">Webhook</string>
+    <string name="nav_settings">Settings</string>
+    <string name="subtitle_webhook">Destinations and merchants</string>
+    <string name="subtitle_settings">Language and about</string>
+    <string name="group_status">Service status</string>
+    <string name="group_permissions">System permissions</string>
+    <string name="group_destinations">Destinations</string>
+    <string name="group_testing">Testing</string>
+    <string name="group_debug">Debug setup</string>
+    <string name="group_about">About</string>
 
     <!-- History -->
     <string name="search_history">Search history</string>
