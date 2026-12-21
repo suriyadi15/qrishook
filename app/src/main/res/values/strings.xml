@@ -244,4 +244,6 @@
     <string name="history_clear_title">Clear all history?</string>
     <string name="history_clear_body">Deletes every incoming event, webhook send and heartbeat log. Events still waiting to be sent will not be retried. Cannot be undone.</string>
     <string name="history_clear_confirm">Clear all</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
 </resources>

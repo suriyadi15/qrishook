@@ -243,4 +243,6 @@
     <string name="history_clear_title">Hapus semua riwayat?</string>
     <string name="history_clear_body">Menghapus semua event masuk, pengiriman webhook, dan log heartbeat. Event yang belum terkirim tidak akan dicoba ulang. Tidak bisa dibatalkan.</string>
     <string name="history_clear_confirm">Hapus semua</string>
+    <string name="history_today">Hari ini</string>
+    <string name="history_yesterday">Kemarin</string>
 </resources>

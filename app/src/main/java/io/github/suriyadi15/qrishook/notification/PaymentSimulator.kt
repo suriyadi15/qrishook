@@ -15,6 +15,9 @@ import io.github.suriyadi15.qrishook.merchant.MerchantParser
 object PaymentSimulator {
     private const val AMOUNT = "1"
 
+    /** Marks "Out" mode events so History can tell them apart from In/All. */
+    const val OUT_SOURCE = "simulation:out"
+
     private val samples: Map<String, Pair<String, String>> = mapOf(
         "dana_bisnis" to ("Pembayaran Masuk" to "Rp$AMOUNT diterima di SIMULASI QRISMON."),
         "gopay_merchant" to ("Pembayaran QRIS statis diterima" to "Rp $AMOUNT di SIMULASI QRISMON."),
@@ -50,7 +53,7 @@ object PaymentSimulator {
                 type = QrisPaymentEvent.SIMULATED_TYPE,
                 merchantId = parser.merchantId,
                 notification = QrisPaymentNotification(n.sourcePackage, n.sourceApp, n.title, n.text, n.bigText),
-                payment = QrisPaymentInfo(amount = AMOUNT.toLong(), senderName = "SIMULASI", merchantName = "SIMULASI QRISMON"),
+                payment = QrisPaymentInfo(amount = AMOUNT.toLong(), paymentSource = OUT_SOURCE, merchantName = "SIMULASI QRISMON"),
                 receivedAt = Instant.ofEpochMilli(nowMillis),
             )
         }

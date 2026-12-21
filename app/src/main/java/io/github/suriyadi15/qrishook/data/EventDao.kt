@@ -38,30 +38,41 @@ interface EventDao {
     @Query(
         """
         SELECT kind, itemKey, eventId, atMillis, title, subtitle, amount, sender, success,
-            responseCode, error, isTest, isSimulated, deliveryStatus, attempts, listener, batt
+            responseCode, error, isTest, isSimulated, simMode, deliveryStatus, attempts, listener, batt
         FROM (
             SELECT 'IN' AS kind, 'in:' || eventId AS itemKey, eventId, createdAtMillis AS atMillis,
                 sourceApp AS title, CASE WHEN title = '' THEN text ELSE title END AS subtitle,
-                amount, TRIM(COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '')) AS sender,
+                amount, CASE WHEN type = 'qris.payment.simulated' THEN '' ELSE TRIM(COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '')) END AS sender,
                 CASE WHEN status = 'Failed' THEN 0 ELSE 1 END AS success, lastResponseCode AS responseCode,
-                lastError AS error, type = 'qris.webhook.test' AS isTest, type = 'qris.payment.simulated' AS isSimulated, status AS deliveryStatus, attempts,
+                lastError AS error, type = 'qris.webhook.test' AS isTest, type = 'qris.payment.simulated' AS isSimulated,
+                CASE WHEN type != 'qris.payment.simulated' THEN NULL WHEN status = 'Skipped' THEN 'IN'
+                    WHEN paymentSource = 'simulation:out' THEN 'OUT' ELSE 'ALL' END AS simMode,
+                status AS deliveryStatus, attempts,
                 NULL AS listener, NULL AS batt,
                 sourceApp || ' ' || sourcePackage || ' ' || merchantId || ' ' || title || ' ' || text || ' '
                     || bigText || ' ' || COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '') || ' '
                     || status || ' ' || CAST(amount AS TEXT) AS haystack
             FROM qris_events
             UNION ALL
-            SELECT 'OUT', 'out:' || a.id, a.eventId, a.attemptedAtMillis,
+            SELECT 'OUT', 'out:' || a.eventId || ':' || a.webhookUrl, a.eventId, a.attemptedAtMillis,
                 a.webhookName, a.webhookUrl,
-                e.amount, TRIM(COALESCE(e.senderName, '') || ' ' || COALESCE(e.paymentSource, '')),
-                a.success, a.responseCode, a.error, e.type = 'qris.webhook.test', e.type = 'qris.payment.simulated', NULL, NULL,
+                e.amount, CASE WHEN e.type = 'qris.payment.simulated' THEN ''
+                    ELSE TRIM(COALESCE(e.senderName, '') || ' ' || COALESCE(e.paymentSource, '')) END,
+                a.success, a.responseCode, a.error, e.type = 'qris.webhook.test', e.type = 'qris.payment.simulated',
+                CASE WHEN e.type != 'qris.payment.simulated' THEN NULL
+                    WHEN e.paymentSource = 'simulation:out' THEN 'OUT' ELSE 'ALL' END,
+                NULL, g.cnt,
                 NULL, NULL,
                 a.webhookName || ' ' || a.webhookUrl || ' ' || a.error || ' ' || e.sourceApp || ' '
                     || COALESCE(e.senderName, '') || ' ' || CAST(e.amount AS TEXT)
-            FROM webhook_attempts a JOIN qris_events e ON e.eventId = a.eventId
+            -- One row per event x webhook: latest attempt plus attempt count (retries collapse).
+            FROM webhook_attempts a
+            JOIN (SELECT MAX(id) AS lastId, COUNT(*) AS cnt FROM webhook_attempts GROUP BY eventId, webhookUrl) g
+                ON a.id = g.lastId
+            JOIN qris_events e ON e.eventId = a.eventId
             UNION ALL
             SELECT 'HEARTBEAT', 'hb:' || id, NULL, sentAtMillis,
-                webhookName, url, NULL, NULL, success, responseCode, error, 0, 0, NULL, NULL,
+                webhookName, url, NULL, NULL, success, responseCode, error, 0, 0, NULL, NULL, NULL,
                 listener, batt,
                 'heartbeat ' || webhookName || ' ' || url || ' ' || error
             FROM heartbeat_logs

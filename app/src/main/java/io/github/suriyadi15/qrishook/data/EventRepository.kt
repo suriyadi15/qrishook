@@ -94,9 +94,11 @@ data class HistoryItem(
     val error: String,
     val isTest: Boolean,
     val isSimulated: Boolean,
+    /** Simulation mode IN / OUT / ALL, null for real events. */
+    val simMode: String?,
     /** IN only. */
     val deliveryStatus: DeliveryStatus?,
-    /** IN only. */
+    /** IN: delivery attempts. OUT: attempts to this webhook. */
     val attempts: Int?,
     /** HEARTBEAT only. */
     val listener: Boolean?,

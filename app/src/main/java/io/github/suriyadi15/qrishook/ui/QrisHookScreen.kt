@@ -537,7 +537,13 @@ private fun HistoryScreen(
                     key = { index -> items[index]?.itemKey ?: "history-placeholder-$index" },
                 ) { index ->
                     items[index]?.let { item ->
-                        HistoryRow(item = item, onEventClick = onEventClick)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val previous = if (index > 0) items.peek(index - 1) else null
+                            if (previous == null || dayKey(previous.atMillis) != dayKey(item.atMillis)) {
+                                DayHeader(item.atMillis)
+                            }
+                            HistoryRow(item = item, onEventClick = onEventClick)
+                        }
                     }
                 }
             }
@@ -1347,7 +1353,7 @@ private fun DirectionLabel(icon: ImageVector, text: String, trailing: String = "
 }
 
 @Composable
-private fun TestBadge(simulated: Boolean = false) {
+private fun TestBadge(simulated: Boolean = false, mode: String? = null) {
     // Solid fill + icon so fake rows stand out from real money at a glance.
     Surface(
         color = if (simulated) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
@@ -1361,7 +1367,8 @@ private fun TestBadge(simulated: Boolean = false) {
             Icon(Icons.Filled.Build, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(4.dp))
             Text(
-                text = stringResource(if (simulated) R.string.history_simulated_badge else R.string.history_test_badge),
+                text = stringResource(if (simulated) R.string.history_simulated_badge else R.string.history_test_badge) +
+                    mode?.let { " · $it" }.orEmpty(),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -1373,24 +1380,32 @@ private fun TestBadge(simulated: Boolean = false) {
 private fun HistoryRow(item: HistoryItem, onEventClick: (String) -> Unit) {
     val clickable = item.eventId?.let { id -> Modifier.clickable { onEventClick(id) } } ?: Modifier
     Section(modifier = clickable) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    val (icon, label) = when (item.kind) {
-                        HistoryKind.IN -> Icons.Filled.Notifications to R.string.history_in
-                        HistoryKind.OUT -> Icons.AutoMirrored.Filled.Send to R.string.history_out
-                        HistoryKind.HEARTBEAT -> Icons.Filled.Favorite to R.string.history_heartbeat
-                    }
-                    DirectionLabel(
-                        icon = icon,
-                        text = stringResource(label),
-                        trailing = "${item.title} · ${formatMillis(item.atMillis)}",
-                    )
-                }
-                if (item.isTest || item.isSimulated) TestBadge(simulated = item.isSimulated)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // Line 1: amount (or heartbeat title) + badge.
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = item.amount?.let { "Rp$it" } ?: item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (item.isTest || item.isSimulated) TestBadge(simulated = item.isSimulated, mode = item.simMode)
+            }
+            // Line 2: direction · source/webhook · time.
+            val (icon, label) = when (item.kind) {
+                HistoryKind.IN -> Icons.Filled.Notifications to R.string.history_in
+                HistoryKind.OUT -> Icons.AutoMirrored.Filled.Send to R.string.history_out
+                HistoryKind.HEARTBEAT -> Icons.Filled.Favorite to R.string.history_heartbeat
+            }
+            DirectionLabel(
+                icon = icon,
+                text = stringResource(label),
+                trailing = (if (item.amount != null) "${item.title} · " else "") + formatTime(item.atMillis),
+            )
+            item.sender?.takeIf { it.isNotBlank() }?.let {
+                Text(text = it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             when (item.kind) {
                 HistoryKind.IN -> IncomingBody(item)
@@ -1402,22 +1417,11 @@ private fun HistoryRow(item: HistoryItem, onEventClick: (String) -> Unit) {
 }
 
 @Composable
-private fun AmountLines(item: HistoryItem) {
-    item.amount?.let {
-        Text(text = "Rp$it", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-    }
-    item.sender?.takeIf { it.isNotBlank() }?.let {
-        Text(text = it, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
 private fun IncomingBody(item: HistoryItem) {
-    AmountLines(item)
     Text(
         text = item.subtitle,
         style = MaterialTheme.typography.bodySmall,
-        maxLines = 2,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
     val status = item.deliveryStatus ?: return
@@ -1427,17 +1431,39 @@ private fun IncomingBody(item: HistoryItem) {
         DeliveryStatus.Skipped -> Icons.Filled.Info to MaterialTheme.colorScheme.secondary
         DeliveryStatus.Pending, DeliveryStatus.Sending -> Icons.Filled.Refresh to MaterialTheme.colorScheme.secondary
     }
+    val code = item.responseCode?.let { " · HTTP $it" }.orEmpty()
+    val attempts = item.attempts?.takeIf { it > 1 }
+        ?.let { " · " + stringResource(R.string.history_attempt_count, it) }.orEmpty()
+    StatusLine(icon, color, stringResource(R.string.history_delivery, status.label()) + code + attempts)
+}
+
+@Composable
+private fun StatusLine(icon: ImageVector, color: androidx.compose.ui.graphics.Color, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        val code = item.responseCode?.let { " $it" }.orEmpty()
-        val attempts = item.attempts?.takeIf { it > 0 }
-            ?.let { " · " + stringResource(R.string.history_attempt_count, it) }.orEmpty()
         Text(
-            text = stringResource(R.string.history_delivery, status.label() + code) + attempts,
+            text = text,
             style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
             color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/** Short, one-line reason; the full error stays in the detail dialog. */
+internal fun shortError(error: String): String {
+    val e = error.lowercase()
+    return when {
+        e.isBlank() -> ""
+        "unable to resolve host" in e || "unknownhost" in e -> "DNS"
+        "timeout" in e || "timed out" in e -> "Timeout"
+        "refused" in e -> "Connection refused"
+        "ssl" in e || "certificate" in e -> "SSL"
+        "cleartext" in e -> "HTTP blocked"
+        else -> error.take(32).trim() + if (error.length > 32) "…" else ""
     }
 }
 
@@ -1449,24 +1475,15 @@ private fun ResultLine(item: HistoryItem) {
     } else {
         Icons.Filled.Warning to MaterialTheme.colorScheme.error
     }
+    val attempts = item.attempts?.takeIf { it > 1 }
+        ?.let { " · " + stringResource(R.string.history_attempt_count, it) }.orEmpty()
     val text = if (item.success) {
         stringResource(R.string.status_sent) + (item.responseCode?.let { " · HTTP $it" }.orEmpty())
     } else {
-        stringResource(R.string.status_failed) + (item.responseCode?.let { " · HTTP $it" }.orEmpty()) +
-            item.error.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+        stringResource(R.string.status_failed) + (item.responseCode?.let { " · HTTP $it" }
+            ?: shortError(item.error).takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty())
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    StatusLine(icon, color, text + attempts)
 }
 
 @Composable
@@ -1484,7 +1501,6 @@ private fun UrlLine(url: String) {
 @Composable
 private fun OutgoingBody(item: HistoryItem) {
     ResultLine(item)
-    AmountLines(item)
     UrlLine(item.subtitle)
 }
 
@@ -1655,6 +1671,30 @@ private fun DeliveryStatus.label(): String {
             DeliveryStatus.Failed -> R.string.status_failed
             DeliveryStatus.Skipped -> R.string.status_skipped
         },
+    )
+}
+
+private fun formatTime(millis: Long): String =
+    DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(millis))
+
+private fun dayKey(millis: Long): Long =
+    java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+
+@Composable
+private fun DayHeader(millis: Long) {
+    val today = dayKey(System.currentTimeMillis())
+    val day = dayKey(millis)
+    val text = when (day) {
+        today -> stringResource(R.string.history_today)
+        today - 1 -> stringResource(R.string.history_yesterday)
+        else -> DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(millis))
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.secondary,
+        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
     )
 }
 
