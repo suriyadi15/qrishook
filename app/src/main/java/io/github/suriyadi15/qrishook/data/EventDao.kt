@@ -25,13 +25,13 @@ interface EventDao {
     @Query(
         """
         SELECT kind, itemKey, eventId, atMillis, title, subtitle, amount, sender, success,
-            responseCode, error, isTest, deliveryStatus, attempts, listener, batt
+            responseCode, error, isTest, isSimulated, deliveryStatus, attempts, listener, batt
         FROM (
             SELECT 'IN' AS kind, 'in:' || eventId AS itemKey, eventId, createdAtMillis AS atMillis,
                 sourceApp AS title, CASE WHEN title = '' THEN text ELSE title END AS subtitle,
                 amount, TRIM(COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '')) AS sender,
                 CASE WHEN status = 'Failed' THEN 0 ELSE 1 END AS success, lastResponseCode AS responseCode,
-                lastError AS error, type = 'qris.webhook.test' AS isTest, status AS deliveryStatus, attempts,
+                lastError AS error, type = 'qris.webhook.test' AS isTest, type = 'qris.payment.simulated' AS isSimulated, status AS deliveryStatus, attempts,
                 NULL AS listener, NULL AS batt,
                 sourceApp || ' ' || sourcePackage || ' ' || merchantId || ' ' || title || ' ' || text || ' '
                     || bigText || ' ' || COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '') || ' '
@@ -41,14 +41,14 @@ interface EventDao {
             SELECT 'OUT', 'out:' || a.id, a.eventId, a.attemptedAtMillis,
                 a.webhookName, a.webhookUrl,
                 e.amount, TRIM(COALESCE(e.senderName, '') || ' ' || COALESCE(e.paymentSource, '')),
-                a.success, a.responseCode, a.error, e.type = 'qris.webhook.test', NULL, NULL,
+                a.success, a.responseCode, a.error, e.type = 'qris.webhook.test', e.type = 'qris.payment.simulated', NULL, NULL,
                 NULL, NULL,
                 a.webhookName || ' ' || a.webhookUrl || ' ' || a.error || ' ' || e.sourceApp || ' '
                     || COALESCE(e.senderName, '') || ' ' || CAST(e.amount AS TEXT)
             FROM webhook_attempts a JOIN qris_events e ON e.eventId = a.eventId
             UNION ALL
             SELECT 'HEARTBEAT', 'hb:' || id, NULL, sentAtMillis,
-                webhookName, url, NULL, NULL, success, responseCode, error, 0, NULL, NULL,
+                webhookName, url, NULL, NULL, success, responseCode, error, 0, 0, NULL, NULL,
                 listener, batt,
                 'heartbeat ' || webhookName || ' ' || url || ' ' || error
             FROM heartbeat_logs

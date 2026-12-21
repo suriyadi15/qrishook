@@ -91,6 +91,7 @@ data class HistoryItem(
     val responseCode: Int?,
     val error: String,
     val isTest: Boolean,
+    val isSimulated: Boolean,
     /** IN only. */
     val deliveryStatus: DeliveryStatus?,
     /** IN only. */

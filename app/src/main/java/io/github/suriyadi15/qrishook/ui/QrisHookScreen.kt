@@ -7,6 +7,7 @@ import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
 import io.github.suriyadi15.qrishook.notification.NotificationProcessor
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -1287,6 +1288,7 @@ private val HistoryFilter.labelRes: Int
     }
 
 private val EventEntity.isTest: Boolean get() = type == WebhookTestEvent.TYPE
+private val EventEntity.isSimulated: Boolean get() = type == QrisPaymentEvent.SIMULATED_TYPE
 
 /** Labelled IN/OUT header so direction never depends on position or colour alone. */
 @Composable
@@ -1318,18 +1320,25 @@ private fun DirectionLabel(icon: ImageVector, text: String, trailing: String = "
 }
 
 @Composable
-private fun TestBadge() {
+private fun TestBadge(simulated: Boolean = false) {
+    // Solid fill + icon so fake rows stand out from real money at a glance.
     Surface(
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        color = if (simulated) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
+        contentColor = if (simulated) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSecondary,
         shape = MaterialTheme.shapes.small,
     ) {
-        Text(
-            text = stringResource(R.string.history_test_badge),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        ) {
+            Icon(Icons.Filled.Build, contentDescription = null, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = stringResource(if (simulated) R.string.history_simulated_badge else R.string.history_test_badge),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
 
@@ -1354,7 +1363,7 @@ private fun HistoryRow(item: HistoryItem, onEventClick: (String) -> Unit) {
                         trailing = "${item.title} · ${formatMillis(item.atMillis)}",
                     )
                 }
-                if (item.isTest) TestBadge()
+                if (item.isTest || item.isSimulated) TestBadge(simulated = item.isSimulated)
             }
             when (item.kind) {
                 HistoryKind.IN -> IncomingBody(item)
@@ -1481,9 +1490,9 @@ private fun EventDetailDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(event.sourceApp, modifier = Modifier.weight(1f, fill = false))
-                if (event.isTest) {
+                if (event.isTest || event.isSimulated) {
                     Spacer(Modifier.width(8.dp))
-                    TestBadge()
+                    TestBadge(simulated = event.isSimulated)
                 }
             }
         },

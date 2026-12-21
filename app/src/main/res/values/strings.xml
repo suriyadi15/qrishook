@@ -46,7 +46,8 @@
     <string name="history_error_more">Failed to load more history.</string>
     <string name="history_in">Incoming</string>
     <string name="history_out">Webhook</string>
-    <string name="history_test_badge">Test</string>
+    <string name="history_test_badge">TEST</string>
+    <string name="history_simulated_badge">SIMULATION</string>
     <string name="history_filter_all">All</string>
     <string name="history_filter_failed">Failed</string>
     <string name="history_attempt_count">%1$d attempts</string>

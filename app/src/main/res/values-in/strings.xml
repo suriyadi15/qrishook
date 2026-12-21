@@ -46,7 +46,8 @@
     <string name="history_error_more">Gagal memuat riwayat lainnya.</string>
     <string name="history_in">Masuk</string>
     <string name="history_out">Webhook</string>
-    <string name="history_test_badge">Tes</string>
+    <string name="history_test_badge">TES</string>
+    <string name="history_simulated_badge">SIMULASI</string>
     <string name="history_filter_all">Semua</string>
     <string name="history_filter_failed">Gagal</string>
     <string name="history_attempt_count">%1$dx coba</string>
