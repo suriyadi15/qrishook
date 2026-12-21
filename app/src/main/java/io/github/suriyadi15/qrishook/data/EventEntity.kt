@@ -1,6 +1,7 @@
 package io.github.suriyadi15.qrishook.data
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
@@ -8,7 +9,8 @@ import io.github.suriyadi15.qrishook.domain.QrisPaymentInfo
 import io.github.suriyadi15.qrishook.domain.QrisPaymentNotification
 import java.time.Instant
 
-@Entity(tableName = "qris_events")
+// createdAtMillis index lets History paging and the retry queue read in order without a full sort.
+@Entity(tableName = "qris_events", indices = [Index("createdAtMillis")])
 data class EventEntity(
     @PrimaryKey val eventId: String,
     val type: String,

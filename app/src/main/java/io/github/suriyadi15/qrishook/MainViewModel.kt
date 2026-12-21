@@ -23,16 +23,20 @@ import io.github.suriyadi15.qrishook.webhook.WebhookTestEvent
 import io.github.suriyadi15.qrishook.worker.WebhookDeliveryWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class)
+private const val SEARCH_DEBOUNCE_MS = 300L
+
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val graph = AppGraph.get(application)
     private val installedApps = MutableStateFlow<List<InstalledAppInfo>>(emptyList())
@@ -47,10 +51,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val pagedEvents = historySearchQuery
+        .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS }
         .flatMapLatest { query -> graph.eventRepository.pagedEvents(query) }
         .cachedIn(viewModelScope)
 
     val pagedDebugLogs = debugSearchQuery
+        .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS }
         .flatMapLatest { query -> graph.debugNotificationRepository.pagedLogs(query) }
         .cachedIn(viewModelScope)
 

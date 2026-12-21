@@ -17,7 +17,7 @@ import io.github.suriyadi15.qrishook.webhook.WebhookResult
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("eventId")],
+    indices = [Index("eventId", "attemptedAtMillis")],
 )
 data class WebhookAttemptEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

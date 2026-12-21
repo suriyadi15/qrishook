@@ -30,7 +30,7 @@ object AppGraph {
             context,
             AppDatabase::class.java,
             "qris_hook.db",
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build()
 
         val settingsRepository = SettingsRepository(context)
         val eventRepository = EventRepository(database.eventDao())
@@ -110,6 +110,15 @@ object AppGraph {
                 """.trimIndent(),
             )
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_webhook_attempts_eventId` ON `webhook_attempts` (`eventId`)")
+        }
+    }
+
+    private val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_qris_events_createdAtMillis` ON `qris_events` (`createdAtMillis`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_debug_notification_logs_capturedAtMillis` ON `debug_notification_logs` (`capturedAtMillis`)")
+            db.execSQL("DROP INDEX IF EXISTS `index_webhook_attempts_eventId`")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_webhook_attempts_eventId_attemptedAtMillis` ON `webhook_attempts` (`eventId`, `attemptedAtMillis`)")
         }
     }
 }

@@ -8,7 +8,7 @@ import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 
 @Database(
     entities = [EventEntity::class, DebugNotificationEntity::class, WebhookAttemptEntity::class],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 @TypeConverters(AppTypeConverters::class)
