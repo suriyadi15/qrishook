@@ -12,7 +12,7 @@ QRISMON is a native Android Kotlin app that watches QRIS payment notifications f
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Min SDK](https://img.shields.io/badge/Min%20SDK-26-3DDC84)](app/build.gradle.kts)
 [![Target SDK](https://img.shields.io/badge/Target%20SDK-36-3DDC84)](app/build.gradle.kts)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![License](https://img.shields.io/github/license/suriyadi15/qrishook?color=blue)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/suriyadi15/qrishook?style=flat&logo=github)](https://github.com/suriyadi15/qrishook/stargazers)
@@ -59,8 +59,11 @@ QRISMON is a native Android Kotlin app that watches QRIS payment notifications f
 - Built-in English and Indonesian UI, selectable in the app or following the system language.
 - Merchant-specific parsers for package matching and QRIS payment extraction.
 - Duplicate notifications are ignored, and group summary or ongoing notifications are skipped.
-- Local Room queue with background retry using WorkManager.
+- Local Room queue with background retry using WorkManager; every send attempt is logged.
+- One History timeline for incoming payments, outgoing webhook sends, and heartbeats, with filters (All, Incoming, Outgoing, Heartbeat, Failed), search, and Clear History.
+- Payment simulation (In, Out, All) to test the pipeline without a real transaction.
 - Debug mode for capturing raw notification payloads from selected apps.
+- Five tabs: Home (status and permissions), Webhook (webhooks, merchants, simulation), History, Debug, Settings (language, about, update check).
 
 ## Supported Merchants
 
@@ -160,14 +163,16 @@ stateDiagram-v2
 | `Sending` | Delivery is being attempted. |
 | `Sent` | Webhook returned a 2xx response. |
 | `Failed` | Last attempt failed; the event remains eligible for retry. |
+| `Skipped` | Intentionally not sent (for example a **Simulate In** event). Never retried. |
 
 ### Retry rules
 
-- The worker processes events with status other than `Sent`, oldest first, in batches of up to 10.
+- The worker processes events with status `Pending`, `Sending`, or `Failed` (not `Sent`, `Skipped`, or test events), oldest first, in batches of up to 10.
 - Non-2xx responses, network errors, invalid URLs, timeouts, and Android network security errors count as failures. They update `lastError`, `lastResponseCode`, `lastResponseMessage`, `lastResponseBody`, `lastWebhookAttemptAtMillis`, and `attempts`.
 - WorkManager retries with exponential backoff starting at 30 seconds and needs a connected network.
 - New retry enqueues replace the existing unique retry work.
-- There is no maximum retry count; failed events stay queued until sent or app data is cleared.
+- There is no maximum retry count; failed events stay queued until sent, History is cleared, or app data is cleared.
+- Each attempt (time, HTTP code or error, URL) is stored and shown as **Delivery history** in the event detail. History groups retries of one event into a single row.
 
 > [!NOTE]
 > If a new event stays `Pending` for more than a moment, immediate delivery did not start. Make sure the merchant has a webhook (its own or the default), then tap **Retry pending** in the app.
@@ -228,11 +233,23 @@ Turn on **Heartbeat** in a webhook's editor and, every 10 minutes while QRISMON 
 { "listener": true, "battery": true, "overlay": false, "screen": true, "batt": 87, "sent_at": 1766299200000 }
 ```
 
-`listener` = QRISMON active and notification access granted, `battery` = battery optimization exempt, `overlay` = draw-over-apps permission, `screen` = screen on, `batt` = battery percent. Heartbeats stop when QRISMON is turned off, so the server can alert when none arrives for, say, 25 minutes. Failed heartbeats are not retried and never affect payment delivery. Every send (success or failure) is stored locally for 7 days: the webhook card shows the latest result, and the **History** tab lists each one (filter **Heartbeat**) with HTTP code or error, listener state, and battery level. Doze can delay a heartbeat on an idle phone, so allow some slack.
+`listener` = QRISMON active and notification access granted, `battery` = battery optimization exempt, `overlay` = draw-over-apps permission, `screen` = screen on, `batt` = battery percent. Heartbeats stop when QRISMON is turned off, so the server can alert when none arrives for, say, 25 minutes. Failed heartbeats are not retried and never affect payment delivery. Every send (success or failure) is stored locally for 7 days: the **History** tab lists each one (filter **Heartbeat**) with HTTP code or error, listener state, and battery level. Doze can delay a heartbeat on an idle phone, so allow some slack.
 
 ### Test event
 
-**Send test** posts a sample event to the URL you typed, without saving it. It has the same shape as a payment, but `type` is `qris.webhook.test` and `merchant_id` is `test`, so receivers that filter on `type` will not record it as a real payment.
+**Send test** posts a sample event to the URL you typed. It has the same shape as a payment, but `type` is `qris.webhook.test` and `merchant_id` is `test`, so receivers that filter on `type` will not record it as a real payment. The result appears in History with a **Test** badge and is never retried.
+
+### Payment simulation
+
+The **Webhook** tab can fake a Rp1 payment for each selected merchant. QRISMON must be active and Debug Mode off.
+
+| Button | Path | Sent to webhook? |
+| --- | --- | --- |
+| **Simulate In** | fake notification → parser → History (status `Skipped`) | No |
+| **Simulate Out** | ready event → webhook | Yes |
+| **Simulate All** | fake notification → parser → History → webhook | Yes |
+
+Simulated webhook events use `type: qris.payment.simulated` and show a **Simulation** badge in History.
 
 ### Example receiver
 
@@ -312,7 +329,7 @@ Code lives in `app/src/main/java/io/github/suriyadi15/qrishook/merchant/`. Use e
 Requirements: Android Studio or a configured Android SDK, and JDK 17 or newer.
 
 ```bash
-./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk (version 0.1.0)
 ./gradlew testDebugUnitTest    # unit tests
 ```
 
@@ -321,7 +338,7 @@ Shortcuts:
 ```bash
 scripts/run-debug.sh            # build, install, launch on device, follow logcat
 scripts/run-debug.sh -s SERIAL  # pick a device when several are connected
-scripts/build-apk.sh            # tests + debug APK → dist/
+scripts/build-apk.sh            # version from latest tag; tests + debug APK → dist/
 scripts/build-apk.sh release    # tests + release APK → dist/ (keystore env vars optional; without them it is signed with the debug key, like Flutter)
 ```
 
@@ -331,8 +348,8 @@ The release workflow runs only when a version tag (`vX.Y.Z` or `X.Y.Z`) is pushe
 
 ```mermaid
 flowchart LR
-    T[git push tag vX.Y.Z] --> B[GitHub Actions<br/>release.yml]
-    B --> S[Build signed APK]
+    T[git push tag vX.Y.Z or X.Y.Z] --> B[GitHub Actions<br/>release.yml]
+    B --> S[Test + build APK]
     S --> R[GitHub Release<br/>+ APK asset]
 ```
 
@@ -341,7 +358,12 @@ git tag v1.3.0
 git push origin v1.3.0
 ```
 
-Required repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+Optional repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the APK is signed with the debug key and the run shows a warning. A debug-signed APK cannot update an install signed with the release key (uninstall first, which deletes app data), so set the secrets for public releases.
+
+On a fork, enable workflows once in the repository **Actions** tab, otherwise tag pushes do nothing.
+
+> [!NOTE]
+> Builds without a version (plain `./gradlew` or Android Studio Run) get `0.1.0` / versionCode `1` and cannot install over a release. Use the `scripts/` shortcuts, which read the latest tag.
 
 ```bash
 base64 -w 0 release-keystore.jks   # value for ANDROID_KEYSTORE_BASE64
@@ -351,11 +373,11 @@ base64 -w 0 release-keystore.jks   # value for ANDROID_KEYSTORE_BASE64
 
 QRISMON has no accounts, analytics, or tracking.
 
-**Stays on your device:** notifications, event history, debug logs, webhook URLs, and secrets. Payment events are sent only to the webhook URLs **you** configure. The maintainer never receives this data.
+**Stays on your device:** notifications, event history, webhook send and heartbeat logs, debug logs, webhook URLs, and secrets. Payment events are sent only to the webhook URLs **you** configure. The maintainer never receives this data.
 
 **Network requests made by the app:**
 
-- `POST` to your own webhook URLs.
+- `POST` to your own webhook and heartbeat URLs.
 - GitHub API, to check for the latest release. This request carries no notification data.
 
 **Merchant support requests:** tapping `Open GitHub issue` only opens your browser with a prefilled form. Nothing is sent until you submit the issue yourself on GitHub, under your GitHub account and [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The issue is public. It contains the merchant app name and package name, the payload as you edited it, the expected payment details if you filled them in, and the QRISMON and Android versions and device model. You can edit or delete your issue on GitHub at any time.
