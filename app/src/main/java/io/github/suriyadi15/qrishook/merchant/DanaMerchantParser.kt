@@ -9,23 +9,17 @@ object DanaMerchantParser : MerchantParser() {
     override val merchantPackages = listOf("id.dana")
 
     private val paymentPattern = Regex(
-        """(?is)\bPembayaran\s+Masuk\b.*?\bRp\.?\s*([0-9][0-9.,]*)\s+diterima\s+DANA\s+Bisnis\b""",
+        """(?im)^\s*Rp\.?\s*([0-9][0-9.,]*)\s+diterima\s+(?:DANA\s+Bisnis\b|di\s+\S)""",
     )
+    private val paymentTitle = Regex("""(?i)^\s*Pembayaran\s+Masuk\s*$""")
 
     override fun parsePaymentInfo(notification: ObservedNotification): QrisPaymentInfo? {
-        val match = paymentPattern.find(notification.combinedText) ?: return null
-        val amount = parseAmount(match.groupValues[1])
+        if (!paymentTitle.matches(notification.title)) return null
+        val body = listOf(notification.text, notification.bigText).joinToString("\n")
+        val match = paymentPattern.find(body) ?: return null
+        val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
 
         return QrisPaymentInfo(amount = amount)
-    }
-
-    private fun parseAmount(raw: String): Long? {
-        val amount = raw
-            .replace(".", "")
-            .replace(",", "")
-            .filter { it.isDigit() }
-            .toLongOrNull()
-        return amount?.takeIf { it > 0 }
     }
 }

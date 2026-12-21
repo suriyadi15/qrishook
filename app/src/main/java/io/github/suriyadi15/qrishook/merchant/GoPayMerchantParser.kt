@@ -14,18 +14,9 @@ object GoPayMerchantParser : MerchantParser() {
 
     override fun parsePaymentInfo(notification: ObservedNotification): QrisPaymentInfo? {
         val match = paymentPattern.find(notification.combinedText) ?: return null
-        val amount = parseAmount(match.groupValues[1])
+        val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
 
         return QrisPaymentInfo(amount = amount)
-    }
-
-    private fun parseAmount(raw: String): Long? {
-        val amount = raw
-            .replace(".", "")
-            .replace(",", "")
-            .filter { it.isDigit() }
-            .toLongOrNull()
-        return amount?.takeIf { it > 0 }
     }
 }

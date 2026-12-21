@@ -8,3 +8,4 @@ node_modules/
 *.iml
 app/build/
 secret
+graphify-out/

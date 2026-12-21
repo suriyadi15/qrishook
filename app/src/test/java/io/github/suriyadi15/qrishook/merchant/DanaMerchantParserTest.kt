@@ -25,6 +25,22 @@ class DanaMerchantParserTest {
     }
 
     @Test
+    fun parsesCapturedSampleWithMerchantNameFormat() {
+        val event = DanaMerchantParser.parse(notification(text = "Rp4 diterima di Gabungin, Service."))
+
+        assertEquals(4L, event?.payment?.amount)
+    }
+
+    @Test
+    fun rejectsPaymentTextUnderOtherTitle() {
+        val event = DanaMerchantParser.parse(
+            notification(title = "Promo", text = "Rp4 diterima di Gabungin, Service."),
+        )
+
+        assertNull(event)
+    }
+
+    @Test
     fun parsesLargerThousandsSeparatedAmount() {
         val event = DanaMerchantParser.parse(notification(text = "Rp1.250.000 diterima DANA Bisnis."))
 

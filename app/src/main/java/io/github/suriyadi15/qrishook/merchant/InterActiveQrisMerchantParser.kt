@@ -14,7 +14,7 @@ object InterActiveQrisMerchantParser : MerchantParser() {
 
     override fun parsePaymentInfo(notification: ObservedNotification): QrisPaymentInfo? {
         val match = paymentPattern.find(notification.combinedText) ?: return null
-        val amount = parseAmount(match.groupValues[1])
+        val amount = AmountParser.normalize(match.groupValues[1])
             ?: return null
         val senderName = match.groupValues[2].trim().ifBlank { null }
         val paymentSource = match.groupValues[3].trim().ifBlank { null }
@@ -24,14 +24,5 @@ object InterActiveQrisMerchantParser : MerchantParser() {
             senderName = senderName,
             paymentSource = paymentSource,
         )
-    }
-
-    private fun parseAmount(raw: String): Long? {
-        val amount = raw
-            .replace(".", "")
-            .replace(",", "")
-            .filter { it.isDigit() }
-            .toLongOrNull()
-        return amount?.takeIf { it > 0 }
     }
 }
