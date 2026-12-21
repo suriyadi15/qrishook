@@ -187,4 +187,13 @@
     <string name="simulate_none">Belum ada merchant yang dipilih untuk disimulasikan.</string>
     <string name="open_github_issue">Buka issue GitHub</string>
     <string name="payload_copied_paste">Payload terlalu panjang untuk link dan sudah disalin. Tempel di kolom Debug payload.</string>
+    <string name="mode_guide_title">Mode Active dan Debug</string>
+    <string name="mode_combo">Active %1$s · Debug %2$s</string>
+    <string name="mode_on">Nyala</string>
+    <string name="mode_off">Mati</string>
+    <string name="mode_current">saat ini</string>
+    <string name="mode_off_off">Notifikasi diabaikan.</string>
+    <string name="mode_off_on">Tetap diabaikan; tidak ada log debug.</string>
+    <string name="mode_on_off">Notifikasi QRIS yang cocok di-parse dan dikirim ke webhook.</string>
+    <string name="mode_on_on">Notifikasi mentah dari aplikasi terpilih disimpan ke Log Debug; webhook dilewati.</string>
 </resources>

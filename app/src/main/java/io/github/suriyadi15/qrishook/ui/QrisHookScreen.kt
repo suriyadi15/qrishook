@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -55,6 +57,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.os.LocaleListCompat
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -417,6 +420,9 @@ private fun DebugModeScreen(
                 onSettingsChange = onSettingsChange,
                 onPickApps = { showAppPicker = true },
             )
+        }
+        item {
+            ModeGuideSection(settings = state.settings)
         }
         item {
             MerchantParserContributionSection()
@@ -804,6 +810,49 @@ private fun DebugSettingsSection(
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = onPickApps) {
                 Text(stringResource(R.string.select_apps))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeGuideSection(settings: AppSettings) {
+    // Each row: QRIS Hook Active, Debug Mode, behavior.
+    val rows = listOf(
+        Triple(false, false, R.string.mode_off_off),
+        Triple(false, true, R.string.mode_off_on),
+        Triple(true, false, R.string.mode_on_off),
+        Triple(true, true, R.string.mode_on_on),
+    )
+    Section {
+        Text(stringResource(R.string.mode_guide_title), fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        rows.forEach { (active, debug, behavior) ->
+            val current = settings.qrisHookActive == active && settings.debugModeEnabled == debug
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 2.dp)
+                    .background(
+                        if (current) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                        RoundedCornerShape(8.dp),
+                    )
+                    .padding(8.dp),
+            ) {
+                Text(
+                    stringResource(
+                        R.string.mode_combo,
+                        stringResource(if (active) R.string.mode_on else R.string.mode_off),
+                        stringResource(if (debug) R.string.mode_on else R.string.mode_off),
+                    ) + if (current) " · " + stringResource(R.string.mode_current) else "",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    stringResource(behavior),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
             }
         }
     }

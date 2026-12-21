@@ -188,4 +188,13 @@
     <string name="simulate_none">No merchant selected to simulate.</string>
     <string name="open_github_issue">Open GitHub issue</string>
     <string name="payload_copied_paste">Payload is too long for the link and was copied. Paste it into the Debug payload field.</string>
+    <string name="mode_guide_title">Active and Debug Mode</string>
+    <string name="mode_combo">Active %1$s · Debug %2$s</string>
+    <string name="mode_on">On</string>
+    <string name="mode_off">Off</string>
+    <string name="mode_current">current</string>
+    <string name="mode_off_off">Incoming notifications are ignored.</string>
+    <string name="mode_off_on">Still ignored; no debug logs are captured.</string>
+    <string name="mode_on_off">Matching QRIS notifications are parsed and sent to the webhook.</string>
+    <string name="mode_on_on">Raw notifications from selected apps are saved to Debug Logs; webhook delivery is skipped.</string>
 </resources>
