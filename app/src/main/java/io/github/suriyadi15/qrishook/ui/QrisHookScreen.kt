@@ -100,6 +100,7 @@ fun QrisHookScreen(
     onOpenUpdate: (String) -> Unit,
     onTestDelivery: () -> Unit,
     onTestWebhook: (WebhookEndpoint) -> Unit,
+    onSimulatePayment: () -> Unit,
     onClearDebugLogs: () -> Unit,
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.Home) }
@@ -156,6 +157,7 @@ fun QrisHookScreen(
                 onOpenUpdate = onOpenUpdate,
                 onTestDelivery = onTestDelivery,
                 onTestWebhook = onTestWebhook,
+                onSimulatePayment = onSimulatePayment,
             )
 
             MainDestination.History -> HistoryScreen(
@@ -246,6 +248,7 @@ private fun HomeScreen(
     onOpenUpdate: (String) -> Unit,
     onTestDelivery: () -> Unit,
     onTestWebhook: (WebhookEndpoint) -> Unit,
+    onSimulatePayment: () -> Unit,
 ) {
     var editorTarget by remember { mutableStateOf<WebhookEditorTarget?>(null) }
 
@@ -284,6 +287,20 @@ private fun HomeScreen(
                 onEditWebhook = { editorTarget = WebhookEditorTarget.forId(state.settings, it) },
                 onRetryPending = onTestDelivery,
             )
+        }
+        item {
+            Section {
+                Text(stringResource(R.string.simulate_title), fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.simulate_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onSimulatePayment) {
+                    Text(stringResource(R.string.simulate_button))
+                }
+            }
         }
         item {
             MerchantSection(

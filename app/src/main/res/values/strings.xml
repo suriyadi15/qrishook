@@ -186,4 +186,9 @@
     <string name="detail_text">Text</string>
     <string name="detail_big_text">Big text</string>
     <string name="detail_webhook_payload">Webhook payload</string>
+    <string name="simulate_title">Simulate payment</string>
+    <string name="simulate_desc">Runs a fake Rp1 notification for each active merchant through the parser and sends it to the webhook. No real transaction. Webhook type: qris.payment.simulated.</string>
+    <string name="simulate_button">Send simulation</string>
+    <string name="simulate_sent">Simulation sent: %1$d event(s). Check History.</string>
+    <string name="simulate_none">No merchant selected to simulate.</string>
 </resources>

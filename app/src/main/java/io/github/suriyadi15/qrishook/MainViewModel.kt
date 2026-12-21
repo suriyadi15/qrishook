@@ -12,7 +12,12 @@ import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import io.github.suriyadi15.qrishook.issue.MerchantParserRequestInfo
 import io.github.suriyadi15.qrishook.issue.MerchantParserRequestResult
+import android.widget.Toast
+import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
 import io.github.suriyadi15.qrishook.notification.NotificationAccessHelper
+import io.github.suriyadi15.qrishook.notification.PaymentSimulator
+import io.github.suriyadi15.qrishook.webhook.WebhookDeliveryResult
+import kotlinx.coroutines.withContext
 import io.github.suriyadi15.qrishook.notification.WatcherForegroundService
 import io.github.suriyadi15.qrishook.update.AppUpdateState
 import io.github.suriyadi15.qrishook.webhook.WebhookResult
@@ -92,6 +97,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun enqueueDelivery() {
         WebhookDeliveryWorker.enqueue(getApplication())
+    }
+
+    fun simulatePayment() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val settings = graph.settingsRepository.settings.first()
+            val events = PaymentSimulator.simulate(MerchantRegistry.selectedParsers(settings.selectedMerchantIds))
+            var failed = false
+            events.forEach { event ->
+                val queued = graph.eventRepository.enqueue(event)
+                val result = runCatching { graph.webhookDeliveryRunner.deliver(queued, settings) }.getOrNull()
+                if (result == null || result is WebhookDeliveryResult.Failure) failed = true
+            }
+            if (failed) WebhookDeliveryWorker.enqueue(getApplication())
+
+            val app = getApplication<Application>()
+            val message = if (events.isEmpty()) {
+                app.getString(R.string.simulate_none)
+            } else {
+                app.getString(R.string.simulate_sent, events.size)
+            }
+            withContext(Dispatchers.Main) { Toast.makeText(app, message, Toast.LENGTH_LONG).show() }
+        }
     }
 
     fun testWebhook(endpoint: WebhookEndpoint) {

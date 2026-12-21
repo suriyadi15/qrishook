@@ -13,6 +13,7 @@ data class QrisPaymentEvent(
 ) {
     companion object {
         const val TYPE = "qris.payment.success"
+        const val SIMULATED_TYPE = "qris.payment.simulated"
     }
 }
 
