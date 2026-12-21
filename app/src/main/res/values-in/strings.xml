@@ -184,6 +184,8 @@
     <string name="detail_code">Kode</string>
     <string name="detail_message">Pesan</string>
     <string name="detail_body">Isi</string>
+    <string name="detail_attempt_log">Riwayat pengiriman</string>
+    <string name="detail_attempt_empty">Belum ada percobaan kirim</string>
     <string name="detail_notification">Notifikasi</string>
     <string name="detail_package">Package</string>
     <string name="detail_title">Judul</string>

@@ -37,27 +37,33 @@ class EventRepository(
     }
 
     override suspend fun markSent(eventId: String, result: WebhookResult.Success) {
-        eventDao.updateDeliveryResult(
+        eventDao.recordDeliveryResult(
             eventId = eventId,
             status = DeliveryStatus.Sent,
             lastError = "",
-            lastResponseCode = result.code,
-            lastResponseMessage = result.message,
-            lastResponseBody = result.body,
-            lastWebhookUrl = result.webhookUrl,
+            attempt = WebhookAttemptEntity.fromResult(eventId, result),
         )
     }
 
     override suspend fun markFailed(eventId: String, result: WebhookResult.Failure) {
-        eventDao.updateDeliveryResult(
+        val attempt = WebhookAttemptEntity.fromResult(eventId, result)
+        eventDao.recordDeliveryResult(
             eventId = eventId,
             status = DeliveryStatus.Failed,
-            lastError = result.reason.take(500),
-            lastResponseCode = result.code,
-            lastResponseMessage = result.message,
-            lastResponseBody = result.body,
-            lastWebhookUrl = result.webhookUrl,
+            lastError = attempt.error,
+            attempt = attempt,
         )
+    }
+
+    fun attempts(eventId: String): Flow<List<WebhookAttemptEntity>> = eventDao.observeAttempts(eventId)
+
+    /** Stores a manual "Send test" so it shows in History with its attempt; never retried. */
+    suspend fun recordTest(event: EventEntity, result: WebhookResult) {
+        eventDao.insert(event)
+        when (result) {
+            is WebhookResult.Success -> markSent(event.eventId, result)
+            is WebhookResult.Failure -> markFailed(event.eventId, result)
+        }
     }
 }
 

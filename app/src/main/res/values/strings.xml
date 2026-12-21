@@ -185,6 +185,8 @@
     <string name="detail_code">Code</string>
     <string name="detail_message">Message</string>
     <string name="detail_body">Body</string>
+    <string name="detail_attempt_log">Delivery attempts</string>
+    <string name="detail_attempt_empty">No send attempts yet</string>
     <string name="detail_notification">Notification</string>
     <string name="detail_package">Package</string>
     <string name="detail_title">Title</string>

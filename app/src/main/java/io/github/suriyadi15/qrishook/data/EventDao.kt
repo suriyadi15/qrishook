@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.paging.PagingSource
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 import kotlinx.coroutines.flow.Flow
@@ -36,7 +37,8 @@ interface EventDao {
     )
     fun pagingSource(query: String): PagingSource<Int, EventEntity>
 
-    @Query("SELECT * FROM qris_events WHERE status != 'Sent' ORDER BY createdAtMillis ASC LIMIT :limit")
+    // Manual webhook tests are history-only; the worker must never retry them.
+    @Query("SELECT * FROM qris_events WHERE status != 'Sent' AND type != 'qris.webhook.test' ORDER BY createdAtMillis ASC LIMIT :limit")
     suspend fun pending(limit: Int = 10): List<EventEntity>
 
     @Query(
@@ -81,4 +83,31 @@ interface EventDao {
         lastWebhookAttemptAtMillis: Long = System.currentTimeMillis(),
         updatedAtMillis: Long = System.currentTimeMillis(),
     )
+
+    @Insert
+    suspend fun insertAttempt(attempt: WebhookAttemptEntity)
+
+    @Query("SELECT * FROM webhook_attempts WHERE eventId = :eventId ORDER BY attemptedAtMillis DESC, id DESC")
+    fun observeAttempts(eventId: String): Flow<List<WebhookAttemptEntity>>
+
+    @Transaction
+    suspend fun recordDeliveryResult(
+        eventId: String,
+        status: DeliveryStatus,
+        lastError: String,
+        attempt: WebhookAttemptEntity,
+    ) {
+        updateDeliveryResult(
+            eventId = eventId,
+            status = status,
+            lastError = lastError,
+            lastResponseCode = attempt.responseCode,
+            lastResponseMessage = attempt.responseMessage,
+            lastResponseBody = attempt.responseBody,
+            lastWebhookUrl = attempt.webhookUrl,
+            lastWebhookAttemptAtMillis = attempt.attemptedAtMillis,
+            updatedAtMillis = attempt.attemptedAtMillis,
+        )
+        insertAttempt(attempt)
+    }
 }

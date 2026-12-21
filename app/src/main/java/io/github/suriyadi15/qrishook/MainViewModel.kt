@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 import io.github.suriyadi15.qrishook.notification.WatcherForegroundService
 import io.github.suriyadi15.qrishook.update.AppUpdateState
 import io.github.suriyadi15.qrishook.webhook.WebhookResult
+import io.github.suriyadi15.qrishook.webhook.WebhookTestEvent
 import io.github.suriyadi15.qrishook.worker.WebhookDeliveryWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -85,6 +86,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         historySearchQuery.value = query
     }
 
+    fun eventAttempts(eventId: String) = graph.eventRepository.attempts(eventId)
+
     fun updateDebugSearchQuery(query: String) {
         debugSearchQuery.value = query
     }
@@ -120,7 +123,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch(Dispatchers.IO) {
             webhookTests.update { it + (endpoint.id to WebhookTestState.Sending) }
-            val result = graph.webhookClient.sendTest(endpoint)
+            val event = WebhookTestEvent.create()
+            val result = graph.webhookClient.sendTest(endpoint, event)
+            runCatching { graph.eventRepository.recordTest(event, result) }
             webhookTests.update { it + (endpoint.id to WebhookTestState.Done(result)) }
         }
     }

@@ -48,6 +48,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,7 +76,9 @@ import io.github.suriyadi15.qrishook.BuildConfig
 import io.github.suriyadi15.qrishook.data.AppSettings
 import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.EventEntity
+import io.github.suriyadi15.qrishook.data.WebhookAttemptEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
+import kotlinx.coroutines.flow.Flow
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 import io.github.suriyadi15.qrishook.issue.MerchantParserIssueUrl
 import io.github.suriyadi15.qrishook.issue.MerchantParserRequestInfo
@@ -107,6 +110,7 @@ fun QrisHookScreen(
     onTestWebhook: (WebhookEndpoint) -> Unit,
     onSimulatePayment: () -> Unit,
     onClearDebugLogs: () -> Unit,
+    eventAttempts: (String) -> Flow<List<WebhookAttemptEntity>>,
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.Home) }
     var selectedDebugLog by remember { mutableStateOf<DebugNotificationEntity?>(null) }
@@ -217,6 +221,7 @@ fun QrisHookScreen(
     selectedEvent?.let { event ->
         EventDetailDialog(
             event = event,
+            attemptsFlow = eventAttempts,
             onDismiss = { selectedEvent = null },
         )
     }
@@ -1265,9 +1270,12 @@ private fun EventRow(
 @Composable
 private fun EventDetailDialog(
     event: EventEntity,
+    attemptsFlow: (String) -> Flow<List<WebhookAttemptEntity>>,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val attempts by remember(event.eventId) { attemptsFlow(event.eventId) }
+        .collectAsState(initial = emptyList())
     val detailJson = remember(event) { eventDetailJson(event) }
 
     AlertDialog(
@@ -1307,6 +1315,15 @@ private fun EventDetailDialog(
                     DetailBlock(stringResource(R.string.detail_body), event.lastResponseBody.ifBlank { "-" })
                 }
 
+                DetailSection(stringResource(R.string.detail_attempt_log)) {
+                    if (attempts.isEmpty()) {
+                        Text(stringResource(R.string.detail_attempt_empty), style = MaterialTheme.typography.bodySmall)
+                    }
+                    attempts.forEachIndexed { index, attempt ->
+                        AttemptLine(number = attempts.size - index, attempt = attempt)
+                    }
+                }
+
                 DetailSection(stringResource(R.string.detail_notification)) {
                     DetailLine(stringResource(R.string.detail_package), event.sourcePackage)
                     DetailLine(stringResource(R.string.detail_title), event.title.ifBlank { "-" })
@@ -1337,6 +1354,18 @@ private fun EventDetailDialog(
                 Text(stringResource(R.string.close))
             }
         },
+    )
+}
+
+@Composable
+private fun AttemptLine(number: Int, attempt: WebhookAttemptEntity) {
+    val status = stringResource(if (attempt.success) R.string.status_sent else R.string.status_failed)
+    val code = attempt.responseCode?.let { " $it" }.orEmpty()
+    val target = listOf(attempt.webhookName, attempt.webhookUrl).filter { it.isNotBlank() }
+        .joinToString(" · ").ifBlank { "-" }
+    DetailLine(
+        label = "#$number · $status$code · ${formatMillis(attempt.attemptedAtMillis)}",
+        value = if (attempt.error.isBlank()) target else "$target\n${attempt.error}",
     )
 }
 

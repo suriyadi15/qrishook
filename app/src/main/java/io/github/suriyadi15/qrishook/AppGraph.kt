@@ -30,7 +30,7 @@ object AppGraph {
             context,
             AppDatabase::class.java,
             "qris_hook.db",
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build()
 
         val settingsRepository = SettingsRepository(context)
         val eventRepository = EventRepository(database.eventDao())
@@ -87,6 +87,29 @@ object AppGraph {
     private val MIGRATION_5_6 = object : Migration(5, 6) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE qris_events ADD COLUMN merchantName TEXT")
+        }
+    }
+
+    private val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `webhook_attempts` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `eventId` TEXT NOT NULL,
+                    `webhookName` TEXT NOT NULL,
+                    `webhookUrl` TEXT NOT NULL,
+                    `success` INTEGER NOT NULL,
+                    `responseCode` INTEGER,
+                    `responseMessage` TEXT NOT NULL,
+                    `responseBody` TEXT NOT NULL,
+                    `error` TEXT NOT NULL,
+                    `attemptedAtMillis` INTEGER NOT NULL,
+                    FOREIGN KEY(`eventId`) REFERENCES `qris_events`(`eventId`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_webhook_attempts_eventId` ON `webhook_attempts` (`eventId`)")
         }
     }
 }

@@ -5,7 +5,7 @@ import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 import java.time.Instant
 import java.util.UUID
 
-/** Sample event sent by "Send test"; never stored in the database. */
+/** Sample event sent by "Send test"; stored in History but excluded from worker retries. */
 object WebhookTestEvent {
     const val TYPE = "qris.webhook.test"
     const val MERCHANT_ID = "test"

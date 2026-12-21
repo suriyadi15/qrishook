@@ -29,11 +29,20 @@ class WebhookClient : WebhookSender {
         return post(endpoint, WebhookPayloadBuilder.build(event))
     }
 
-    fun sendTest(endpoint: WebhookEndpoint): WebhookResult {
-        return post(endpoint, WebhookPayloadBuilder.build(WebhookTestEvent.create()))
+    fun sendTest(endpoint: WebhookEndpoint, event: EventEntity = WebhookTestEvent.create()): WebhookResult {
+        return post(endpoint, WebhookPayloadBuilder.build(event))
     }
 
     private fun post(endpoint: WebhookEndpoint, payload: String): WebhookResult {
+        return postUnnamed(endpoint, payload).withName(endpoint.name)
+    }
+
+    private fun WebhookResult.withName(name: String): WebhookResult = when (this) {
+        is WebhookResult.Success -> copy(webhookName = name)
+        is WebhookResult.Failure -> copy(webhookName = name)
+    }
+
+    private fun postUnnamed(endpoint: WebhookEndpoint, payload: String): WebhookResult {
         val url = endpoint.url
         if (url.isBlank()) {
             return WebhookResult.Failure(
@@ -110,6 +119,7 @@ sealed interface WebhookResult {
         val message: String,
         val body: String,
         val webhookUrl: String = "",
+        val webhookName: String = "",
     ) : WebhookResult
 
     data class Failure(
@@ -118,5 +128,6 @@ sealed interface WebhookResult {
         val message: String,
         val body: String,
         val webhookUrl: String = "",
+        val webhookName: String = "",
     ) : WebhookResult
 }

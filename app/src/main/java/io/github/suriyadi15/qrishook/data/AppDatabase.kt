@@ -7,8 +7,8 @@ import androidx.room.TypeConverters
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 
 @Database(
-    entities = [EventEntity::class, DebugNotificationEntity::class],
-    version = 6,
+    entities = [EventEntity::class, DebugNotificationEntity::class, WebhookAttemptEntity::class],
+    version = 7,
     exportSchema = false,
 )
 @TypeConverters(AppTypeConverters::class)
