@@ -78,10 +78,6 @@ scripts/build-apk.sh release   # tests + release APK -> dist/
 
 Details: [docs/build-and-release.md](docs/build-and-release.md).
 
-## Support
-
-QRISMON is free and open source. If it saves you time, you can support development via [GitHub Sponsors](https://github.com/sponsors/rdp77), [Ko-fi](https://ko-fi.com/rdp77), [Buy Me a Coffee](https://buymeacoffee.com/rdp77), [PayPal](https://paypal.me/MohRaviDwiPutra), [Saweria](https://saweria.co/rdp77), or [Yapp](https://yapp.ink/rdp77).
-
 ## License
 
 QRISMON is released under the [MIT License](LICENSE).
