@@ -19,7 +19,7 @@ interface EventDao {
 
     /**
      * History timeline: incoming notifications, every webhook send, and every heartbeat in one
-     * list. Manual test events have no incoming row; their send shows under Out with isTest.
+     * list. Manual test events show under In and Out with isTest set.
      * [filter] is a [HistoryFilter] name.
      */
     @Query(
@@ -31,13 +31,12 @@ interface EventDao {
                 sourceApp AS title, CASE WHEN title = '' THEN text ELSE title END AS subtitle,
                 amount, TRIM(COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '')) AS sender,
                 CASE WHEN status = 'Failed' THEN 0 ELSE 1 END AS success, lastResponseCode AS responseCode,
-                lastError AS error, 0 AS isTest, status AS deliveryStatus, attempts,
+                lastError AS error, type = 'qris.webhook.test' AS isTest, status AS deliveryStatus, attempts,
                 NULL AS listener, NULL AS batt,
                 sourceApp || ' ' || sourcePackage || ' ' || merchantId || ' ' || title || ' ' || text || ' '
                     || bigText || ' ' || COALESCE(senderName, '') || ' ' || COALESCE(paymentSource, '') || ' '
                     || status || ' ' || CAST(amount AS TEXT) AS haystack
             FROM qris_events
-            WHERE type != 'qris.webhook.test'
             UNION ALL
             SELECT 'OUT', 'out:' || a.id, a.eventId, a.attemptedAtMillis,
                 a.webhookName, a.webhookUrl,
