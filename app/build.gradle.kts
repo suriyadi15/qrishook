@@ -12,8 +12,11 @@ android {
         }
     }
 
-    val ciVersionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull()
     val ciVersionName = System.getenv("ANDROID_VERSION_NAME")
+    // 1.9.0 -> 10900; always grows with the tag, same locally and in CI.
+    val ciVersionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull()
+        ?: ciVersionName?.split(".")?.mapNotNull { it.substringBefore('-').toIntOrNull() }
+            ?.takeIf { it.size == 3 }?.let { (a, b, c) -> a * 10000 + b * 100 + c }
 
     val releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
     val releaseKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
@@ -24,7 +27,7 @@ android {
         releaseKeystorePassword,
         releaseKeyAlias,
         releaseKeyPassword,
-    ).all { !it.isNullOrBlank() }
+    ).all { !it.isNullOrBlank() } && file(releaseKeystorePath!!).exists()
 
     defaultConfig {
         applicationId = "io.github.suriyadi15.qrishook"
@@ -49,9 +52,9 @@ android {
 
     buildTypes {
         release {
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            // Same as the Flutter template: without a keystore, sign with the debug key
+            // so local release builds still install.
+            signingConfig = signingConfigs.getByName(if (hasReleaseSigning) "release" else "debug")
         }
     }
 

@@ -2,7 +2,9 @@
 # Build an APK and copy it to dist/.
 # Usage: scripts/build-apk.sh [debug|release]   (default: debug)
 # Release signing reads ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD,
-# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD from the environment.
+# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD from the environment. Without them,
+# release is signed with the debug key (Flutter default): runs, but cannot
+# update an installed CI-signed APK.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,6 +14,11 @@ case "$TYPE" in
   release) TASK=assembleRelease ;;
   *) echo "Usage: $0 [debug|release]" >&2; exit 1 ;;
 esac
+
+# Version from the latest vX.Y.Z tag (override with ANDROID_VERSION_NAME).
+TAG=$(git describe --tags --abbrev=0 --match 'v*.*.*' 2>/dev/null || true)
+export ANDROID_VERSION_NAME=${ANDROID_VERSION_NAME:-${TAG#v}}
+[ -n "$ANDROID_VERSION_NAME" ] && echo "Version: $ANDROID_VERSION_NAME"
 
 ./gradlew testDebugUnitTest "$TASK"
 

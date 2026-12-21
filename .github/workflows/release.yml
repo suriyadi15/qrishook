@@ -10,12 +10,11 @@ permissions:
 
 jobs:
   release:
-    name: Build and release signed APK
+    name: Build and release APK
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
-      ANDROID_VERSION_CODE: ${{ github.run_number }}
       ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/release-keystore.jks
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -43,24 +42,21 @@ jobs:
         # compileSdk 37.1 is newer than what the runner image ships with.
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" > /dev/null
 
-      - name: Validate signing secrets
-        run: |
-          test -n "$ANDROID_KEYSTORE_BASE64"
-          test -n "$ANDROID_KEYSTORE_PASSWORD"
-          test -n "$ANDROID_KEY_ALIAS"
-          test -n "$ANDROID_KEY_PASSWORD"
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-
       - name: Decode release keystore
-        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+        # No secret -> release is signed with the debug key (Flutter default).
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret; APK is signed with the debug key and cannot update a release-signed install."
+          fi
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
       - name: Resolve version from tag
         run: echo "ANDROID_VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
-      - name: Test and build signed APK
+      - name: Test and build release APK
         run: |
           ./gradlew testDebugUnitTest assembleRelease
           mkdir -p release
@@ -83,6 +79,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: signed-release-apk
+          name: release-apk
           path: release/*.apk
           if-no-files-found: ignore
