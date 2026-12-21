@@ -1,5 +1,6 @@
 package io.github.suriyadi15.qrishook.notification
 
+import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
 import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
 import io.github.suriyadi15.qrishook.merchant.QrisNotificationMatcher
 import org.junit.Assert.assertEquals
@@ -20,6 +21,18 @@ class PaymentSimulatorTest {
             assertEquals(listOf(parser.merchantId), events.map { it.merchantId })
             assertEquals(1L, events.single().payment.amount)
         }
+    }
+
+    @Test
+    fun outModeEventsAreSimulatedRp1PerMerchant() {
+        val parsers = MerchantRegistry.builtInParsers
+        val events = PaymentSimulator.events(parsers)
+        assertEquals(parsers.map { it.merchantId }, events.map { it.merchantId })
+        events.forEach {
+            assertEquals(QrisPaymentEvent.SIMULATED_TYPE, it.type)
+            assertEquals(1L, it.payment.amount)
+        }
+        assertTrue(PaymentSimulator.events(emptyList()).isEmpty())
     }
 
     @Test

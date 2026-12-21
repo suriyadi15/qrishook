@@ -6,6 +6,8 @@ import android.widget.Toast
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import io.github.suriyadi15.qrishook.notification.NotificationProcessor
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -56,6 +58,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,7 +128,7 @@ fun QrisHookScreen(
     onOpenUpdate: (String) -> Unit,
     onTestDelivery: () -> Unit,
     onTestWebhook: (WebhookEndpoint) -> Unit,
-    onSimulatePayment: () -> Unit,
+    onSimulatePayment: (NotificationProcessor.SimulationMode) -> Unit,
     onClearDebugLogs: () -> Unit,
     eventAttempts: (String) -> Flow<List<WebhookAttemptEntity>>,
     eventFlow: (String) -> Flow<EventEntity?>,
@@ -364,7 +367,7 @@ private fun WebhookScreen(
     onSettingsChange: (AppSettings) -> Unit,
     onTestDelivery: () -> Unit,
     onTestWebhook: (WebhookEndpoint) -> Unit,
-    onSimulatePayment: () -> Unit,
+    onSimulatePayment: (NotificationProcessor.SimulationMode) -> Unit,
 ) {
     var editorTarget by remember { mutableStateOf<WebhookEditorTarget?>(null) }
 
@@ -397,8 +400,16 @@ private fun WebhookScreen(
                     color = MaterialTheme.colorScheme.secondary,
                 )
                 Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = onSimulatePayment) {
-                    Text(stringResource(R.string.simulate_button))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { onSimulatePayment(NotificationProcessor.SimulationMode.IN) }) {
+                        Text(stringResource(R.string.simulate_button_in))
+                    }
+                    OutlinedButton(onClick = { onSimulatePayment(NotificationProcessor.SimulationMode.OUT) }) {
+                        Text(stringResource(R.string.simulate_button_out))
+                    }
+                    Button(onClick = { onSimulatePayment(NotificationProcessor.SimulationMode.ALL) }) {
+                        Text(stringResource(R.string.simulate_button_all))
+                    }
                 }
             }
         }

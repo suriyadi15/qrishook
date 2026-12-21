@@ -2,6 +2,9 @@ package io.github.suriyadi15.qrishook.notification
 
 import io.github.suriyadi15.qrishook.domain.ObservedNotification
 import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
+import io.github.suriyadi15.qrishook.domain.QrisPaymentInfo
+import io.github.suriyadi15.qrishook.domain.QrisPaymentNotification
+import java.time.Instant
 import io.github.suriyadi15.qrishook.merchant.MerchantParser
 
 /**
@@ -36,6 +39,19 @@ object PaymentSimulator {
                 text = text,
                 bigText = text,
                 postedAtMillis = nowMillis,
+            )
+        }
+    }
+
+    /** Ready-made simulated events for "Out" mode: skips the parser, tests only the webhook side. */
+    fun events(parsers: List<MerchantParser>, nowMillis: Long = System.currentTimeMillis()): List<QrisPaymentEvent> {
+        return notifications(parsers, nowMillis).zip(parsers.filter { it.merchantId in samples }) { n, parser ->
+            QrisPaymentEvent(
+                type = QrisPaymentEvent.SIMULATED_TYPE,
+                merchantId = parser.merchantId,
+                notification = QrisPaymentNotification(n.sourcePackage, n.sourceApp, n.title, n.text, n.bigText),
+                payment = QrisPaymentInfo(amount = AMOUNT.toLong(), senderName = "SIMULASI", merchantName = "SIMULASI QRISMON"),
+                receivedAt = Instant.ofEpochMilli(nowMillis),
             )
         }
     }

@@ -121,21 +121,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         WebhookDeliveryWorker.enqueue(getApplication())
     }
 
-    fun simulatePayment() {
+    fun simulatePayment(mode: NotificationProcessor.SimulationMode) {
         viewModelScope.launch(Dispatchers.IO) {
             val app = getApplication<Application>()
             val settings = graph.settingsRepository.settings.first()
-            val notifications = PaymentSimulator.notifications(MerchantRegistry.selectedParsers(settings.selectedMerchantIds))
+            val parsers = MerchantRegistry.selectedParsers(settings.selectedMerchantIds)
+            val notifications = PaymentSimulator.notifications(parsers)
             val processor = NotificationProcessor(app, app.packageManager)
             val message = runCatching {
+                if (mode == NotificationProcessor.SimulationMode.OUT) {
+                    val events = PaymentSimulator.events(parsers)
+                    processor.deliverEvents(events, settings)
+                    return@runCatching if (events.isEmpty()) {
+                        app.getString(R.string.simulate_none)
+                    } else {
+                        app.getString(R.string.simulate_sent_out, events.size)
+                    }
+                }
+                val deliver = mode == NotificationProcessor.SimulationMode.ALL
                 // Unique key per run so dedupe never swallows a repeated simulation.
-                val outcomes = notifications.map { processor.handle(it, "simulated:${UUID.randomUUID()}", settings, simulated = true) }
+                val outcomes = notifications.map { processor.handle(it, "simulated:${UUID.randomUUID()}", settings, simulated = true, deliver = deliver) }
                 when {
                     notifications.isEmpty() -> app.getString(R.string.simulate_none)
                     NotificationProcessor.Outcome.Inactive in outcomes -> app.getString(R.string.simulate_inactive)
                     NotificationProcessor.Outcome.DebugMode in outcomes -> app.getString(R.string.simulate_debug_mode)
                     else -> app.getString(
-                        R.string.simulate_sent,
+                        if (deliver) R.string.simulate_sent else R.string.simulate_sent_in,
                         outcomes.sumOf { (it as? NotificationProcessor.Outcome.Recorded)?.count ?: 0 },
                     )
                 }
