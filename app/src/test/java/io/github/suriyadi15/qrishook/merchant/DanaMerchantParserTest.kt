@@ -26,7 +26,7 @@ class DanaMerchantParserTest {
 
     @Test
     fun parsesCapturedSampleWithMerchantNameFormat() {
-        val event = DanaMerchantParser.parse(notification(text = "Rp4 diterima di Gabungin, Service."))
+        val event = DanaMerchantParser.parse(notification(text = "Rp4 diterima di Example Merchant, Service."))
 
         assertEquals(4L, event?.payment?.amount)
     }
@@ -34,7 +34,7 @@ class DanaMerchantParserTest {
     @Test
     fun rejectsPaymentTextUnderOtherTitle() {
         val event = DanaMerchantParser.parse(
-            notification(title = "Promo", text = "Rp4 diterima di Gabungin, Service."),
+            notification(title = "Promo", text = "Rp4 diterima di Example Merchant, Service."),
         )
 
         assertNull(event)

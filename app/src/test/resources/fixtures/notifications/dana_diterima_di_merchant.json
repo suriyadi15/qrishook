@@ -3,12 +3,12 @@
   "source_app": "DANA",
   "text": {
     "title": "Pembayaran Masuk",
-    "text": "Rp4 diterima di Gabungin, Service.",
-    "big_text": "Rp4 diterima di Gabungin, Service."
+    "text": "Rp4 diterima di Example Merchant, Service.",
+    "big_text": "Rp4 diterima di Example Merchant, Service."
   },
   "expected": {
     "merchant_id": "dana_bisnis",
     "amount": 4,
-    "merchant_name": "Gabungin, Service"
+    "merchant_name": "Example Merchant, Service"
   }
 }
