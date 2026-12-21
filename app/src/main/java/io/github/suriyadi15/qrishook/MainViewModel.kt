@@ -14,8 +14,9 @@ import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import android.widget.Toast
 import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
 import io.github.suriyadi15.qrishook.notification.NotificationAccessHelper
+import io.github.suriyadi15.qrishook.notification.NotificationProcessor
 import io.github.suriyadi15.qrishook.notification.PaymentSimulator
-import io.github.suriyadi15.qrishook.webhook.WebhookDeliveryResult
+import java.util.UUID
 import kotlinx.coroutines.withContext
 import io.github.suriyadi15.qrishook.notification.WatcherForegroundService
 import io.github.suriyadi15.qrishook.update.AppUpdateState
@@ -112,22 +113,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun simulatePayment() {
         viewModelScope.launch(Dispatchers.IO) {
-            val settings = graph.settingsRepository.settings.first()
-            val events = PaymentSimulator.simulate(MerchantRegistry.selectedParsers(settings.selectedMerchantIds))
-            var failed = false
-            events.forEach { event ->
-                val queued = graph.eventRepository.enqueue(event)
-                val result = runCatching { graph.webhookDeliveryRunner.deliver(queued, settings) }.getOrNull()
-                if (result == null || result is WebhookDeliveryResult.Failure) failed = true
-            }
-            if (failed) WebhookDeliveryWorker.enqueue(getApplication())
-
             val app = getApplication<Application>()
-            val message = if (events.isEmpty()) {
-                app.getString(R.string.simulate_none)
-            } else {
-                app.getString(R.string.simulate_sent, events.size)
-            }
+            val settings = graph.settingsRepository.settings.first()
+            val notifications = PaymentSimulator.notifications(MerchantRegistry.selectedParsers(settings.selectedMerchantIds))
+            val processor = NotificationProcessor(app, app.packageManager)
+            val message = runCatching {
+                // Unique key per run so dedupe never swallows a repeated simulation.
+                val outcomes = notifications.map { processor.handle(it, "simulated:${UUID.randomUUID()}", settings, simulated = true) }
+                when {
+                    notifications.isEmpty() -> app.getString(R.string.simulate_none)
+                    NotificationProcessor.Outcome.Inactive in outcomes -> app.getString(R.string.simulate_inactive)
+                    NotificationProcessor.Outcome.DebugMode in outcomes -> app.getString(R.string.simulate_debug_mode)
+                    else -> app.getString(
+                        R.string.simulate_sent,
+                        outcomes.sumOf { (it as? NotificationProcessor.Outcome.Recorded)?.count ?: 0 },
+                    )
+                }
+            }.getOrElse { app.getString(R.string.simulate_failed, it.message.orEmpty()) }
             withContext(Dispatchers.Main) { Toast.makeText(app, message, Toast.LENGTH_LONG).show() }
         }
     }

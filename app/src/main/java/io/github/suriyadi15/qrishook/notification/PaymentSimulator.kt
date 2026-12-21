@@ -5,8 +5,8 @@ import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
 import io.github.suriyadi15.qrishook.merchant.MerchantParser
 
 /**
- * Builds fake merchant notifications and runs them through the real parsers, so the full
- * parse -> store -> webhook path can be tested without a real QRIS transaction.
+ * Builds fake merchant notifications so the full in -> out path (gates, matcher, dedupe,
+ * store, webhook) can be tested without a real QRIS transaction.
  * Events get [QrisPaymentEvent.SIMULATED_TYPE] so receivers never mistake them for real money.
  */
 object PaymentSimulator {
@@ -25,10 +25,11 @@ object PaymentSimulator {
             ),
     )
 
-    fun simulate(parsers: List<MerchantParser>, nowMillis: Long = System.currentTimeMillis()): List<QrisPaymentEvent> {
+    /** Fake notifications as the listener would observe them; feed to [NotificationProcessor.handle]. */
+    fun notifications(parsers: List<MerchantParser>, nowMillis: Long = System.currentTimeMillis()): List<ObservedNotification> {
         return parsers.mapNotNull { parser ->
             val (title, text) = samples[parser.merchantId] ?: return@mapNotNull null
-            val notification = ObservedNotification(
+            ObservedNotification(
                 sourcePackage = parser.merchantPackages.first(),
                 sourceApp = parser.displayName,
                 title = title,
@@ -36,7 +37,6 @@ object PaymentSimulator {
                 bigText = text,
                 postedAtMillis = nowMillis,
             )
-            parser.parse(notification)?.copy(type = QrisPaymentEvent.SIMULATED_TYPE)
         }
     }
 }

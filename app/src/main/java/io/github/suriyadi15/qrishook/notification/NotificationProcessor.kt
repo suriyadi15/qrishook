@@ -6,7 +6,9 @@ import android.content.pm.PackageManager
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import io.github.suriyadi15.qrishook.AppGraph
+import io.github.suriyadi15.qrishook.data.AppSettings
 import io.github.suriyadi15.qrishook.domain.ObservedNotification
+import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
 import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
 import io.github.suriyadi15.qrishook.webhook.WebhookDeliveryResult
 import io.github.suriyadi15.qrishook.worker.WebhookDeliveryWorker
@@ -21,47 +23,65 @@ class NotificationProcessor(
             val graph = AppGraph.get(context)
             val settings = graph.settingsRepository.settings.first()
 
-            if (!settings.qrisHookActive) return
-
-            if (settings.debugModeEnabled) {
-                if (sbn.packageName in settings.debugWatchedPackages) {
-                    graph.debugNotificationRepository.insert(
-                        DebugNotificationPayloadBuilder.build(sbn, packageManager),
-                    )
-                }
-                return
+            if (settings.qrisHookActive && settings.debugModeEnabled && sbn.packageName in settings.debugWatchedPackages) {
+                graph.debugNotificationRepository.insert(
+                    DebugNotificationPayloadBuilder.build(sbn, packageManager),
+                )
             }
 
             // Group summaries and ongoing notifications never carry a single transaction.
             if (sbn.isOngoing || sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
-            val observed = sbn.toObservedNotification()
-            val parsers = MerchantRegistry.selectedParsers(settings.selectedMerchantIds)
-            val events = graph.matcher.match(observed, parsers)
-                .filter { deduplicator.markNew(sbn.key, sbn.postTime, it.payment.amount) }
-            if (events.isEmpty()) return
-
-            var hasDeliveryFailure = false
-            events.forEach { event ->
-                val queuedEvent = graph.eventRepository.enqueue(event)
-                runCatching {
-                    graph.webhookDeliveryRunner.deliver(queuedEvent, settings)
-                }.onSuccess { deliveryResult ->
-                    if (deliveryResult is WebhookDeliveryResult.Failure) {
-                        hasDeliveryFailure = true
-                    }
-                }.onFailure { error ->
-                    hasDeliveryFailure = true
-                    Log.e(TAG, "Failed to deliver queued event ${queuedEvent.eventId}", error)
-                }
-            }
-
-            if (hasDeliveryFailure) {
-                WebhookDeliveryWorker.enqueue(context)
-            }
+            handle(sbn.toObservedNotification(), sbn.key, settings)
         }.onFailure { error ->
             Log.e(TAG, "Failed to process notification from ${sbn.packageName}", error)
         }
+    }
+
+    /**
+     * Same path for real and simulated notifications: active/debug gates, matcher,
+     * dedupe, store, webhook. [simulated] only changes the event type.
+     */
+    suspend fun handle(
+        observed: ObservedNotification,
+        key: String,
+        settings: AppSettings,
+        simulated: Boolean = false,
+    ): Outcome {
+        if (!settings.qrisHookActive) return Outcome.Inactive
+        if (settings.debugModeEnabled) return Outcome.DebugMode
+
+        val graph = AppGraph.get(context)
+        val parsers = MerchantRegistry.selectedParsers(settings.selectedMerchantIds)
+        val events = graph.matcher.match(observed, parsers)
+            .filter { deduplicator.markNew(key, observed.postedAtMillis, it.payment.amount) }
+            .map { if (simulated) it.copy(type = QrisPaymentEvent.SIMULATED_TYPE) else it }
+
+        var hasDeliveryFailure = false
+        events.forEach { event ->
+            val queuedEvent = graph.eventRepository.enqueue(event)
+            runCatching {
+                graph.webhookDeliveryRunner.deliver(queuedEvent, settings)
+            }.onSuccess { deliveryResult ->
+                if (deliveryResult is WebhookDeliveryResult.Failure) {
+                    hasDeliveryFailure = true
+                }
+            }.onFailure { error ->
+                hasDeliveryFailure = true
+                Log.e(TAG, "Failed to deliver queued event ${queuedEvent.eventId}", error)
+            }
+        }
+
+        if (hasDeliveryFailure) {
+            WebhookDeliveryWorker.enqueue(context)
+        }
+        return Outcome.Recorded(events.size)
+    }
+
+    sealed interface Outcome {
+        data object Inactive : Outcome
+        data object DebugMode : Outcome
+        data class Recorded(val count: Int) : Outcome
     }
 
     private fun StatusBarNotification.toObservedNotification(): ObservedNotification {

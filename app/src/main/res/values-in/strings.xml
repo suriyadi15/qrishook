@@ -202,7 +202,10 @@
     <string name="detail_big_text">Teks panjang</string>
     <string name="detail_webhook_payload">Payload webhook</string>
     <string name="simulate_title">Simulasi pembayaran</string>
-    <string name="simulate_desc">Kirim notifikasi palsu Rp1 untuk tiap merchant aktif lewat parser lalu ke webhook. Tanpa transaksi asli. Tipe webhook: qris.payment.simulated.</string>
+    <string name="simulate_desc">Masukkan notifikasi palsu Rp1 untuk tiap merchant aktif ke jalur yang sama dengan notifikasi asli (cek aktif, parser, Riwayat, webhook). Tanpa transaksi asli. Tipe webhook: qris.payment.simulated.</string>
+    <string name="simulate_inactive">QRISMON sedang mati. Nyalakan di Beranda, lalu simulasi lagi.</string>
+    <string name="simulate_debug_mode">Debug Mode aktif, pembayaran tidak dikirim. Pindah ke Mode Aktif, lalu simulasi lagi.</string>
+    <string name="simulate_failed">Simulasi gagal: %1$s</string>
     <string name="simulate_button">Kirim simulasi</string>
     <string name="simulate_sent">Simulasi terkirim: %1$d event. Cek Riwayat.</string>
     <string name="simulate_none">Belum ada merchant yang dipilih untuk disimulasikan.</string>

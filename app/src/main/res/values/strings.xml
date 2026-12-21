@@ -203,7 +203,10 @@
     <string name="detail_big_text">Big text</string>
     <string name="detail_webhook_payload">Webhook payload</string>
     <string name="simulate_title">Simulate payment</string>
-    <string name="simulate_desc">Runs a fake Rp1 notification for each active merchant through the parser and sends it to the webhook. No real transaction. Webhook type: qris.payment.simulated.</string>
+    <string name="simulate_desc">Feeds a fake Rp1 notification for each active merchant into the same path as a real one (active check, parser, History, webhook). No real transaction. Webhook type: qris.payment.simulated.</string>
+    <string name="simulate_inactive">QRISMON is off. Turn it on in Home, then simulate again.</string>
+    <string name="simulate_debug_mode">Debug Mode is on, so payments are not sent. Switch to Active Mode, then simulate again.</string>
+    <string name="simulate_failed">Simulation failed: %1$s</string>
     <string name="simulate_button">Send simulation</string>
     <string name="simulate_sent">Simulation sent: %1$d event(s). Check History.</string>
     <string name="simulate_none">No merchant selected to simulate.</string>
