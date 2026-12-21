@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PKG=io.github.suriyadi15.qrishook
+PKG=com.rdp77.qrismon
 LOG=1
 ADB=(adb)
 while [[ $# -gt 0 ]]; do

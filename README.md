@@ -6,8 +6,6 @@ QRISMON is a native Android Kotlin app that watches QRIS payment notifications f
 [![Download APK](https://img.shields.io/github/downloads/rdp77/qrismon/latest/total?label=Download%20APK&color=green&logo=android)](https://github.com/rdp77/qrismon/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/rdp77/qrismon/total?label=Total%20Downloads&color=brightgreen&logo=github)](https://github.com/rdp77/qrismon/releases)
 [![Release Date](https://img.shields.io/github/release-date/rdp77/qrismon?label=Released)](https://github.com/rdp77/qrismon/releases/latest)
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/suriyadi15?label=Sponsor&logo=githubsponsors&color=EA4AAA)](https://github.com/sponsors/suriyadi15)
-[![Trakteer](https://img.shields.io/badge/Trakteer-Traktir-BE1E2D)](https://trakteer.id/suriyadi15/tip)
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Min SDK](https://img.shields.io/badge/Min%20SDK-26-3DDC84)](app/build.gradle.kts)
@@ -82,7 +80,7 @@ Details: [docs/build-and-release.md](docs/build-and-release.md).
 
 ## Support
 
-QRISMON is free and open source. If it saves you time, you can support development via [GitHub Sponsors](https://github.com/sponsors/suriyadi15) or [Trakteer](https://trakteer.id/suriyadi15/tip).
+QRISMON is free and open source. If it saves you time, you can support development via [GitHub Sponsors](https://github.com/sponsors/rdp77), [Ko-fi](https://ko-fi.com/rdp77), [Buy Me a Coffee](https://buymeacoffee.com/rdp77), [PayPal](https://paypal.me/MohRaviDwiPutra), [Saweria](https://saweria.co/rdp77), or [Yapp](https://yapp.ink/rdp77).
 
 ## License
 
