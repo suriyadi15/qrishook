@@ -9,9 +9,6 @@ QRIS Hook is a native Android Kotlin app that watches QRIS payment notifications
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/suriyadi15?label=Sponsor&logo=githubsponsors&color=EA4AAA)](https://github.com/sponsors/suriyadi15)
 [![Trakteer](https://img.shields.io/badge/Trakteer-Traktir-BE1E2D)](https://trakteer.id/suriyadi15/tip)
 
-[![Deploy Website](https://github.com/suriyadi15/qrishook/actions/workflows/website.yml/badge.svg)](https://github.com/suriyadi15/qrishook/actions/workflows/website.yml)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fqrishook.pages.dev&label=Website)](https://qrishook.pages.dev)
-
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Min SDK](https://img.shields.io/badge/Min%20SDK-26-3DDC84)](app/build.gradle.kts)
 [![Target SDK](https://img.shields.io/badge/Target%20SDK-36-3DDC84)](app/build.gradle.kts)
@@ -22,11 +19,24 @@ QRIS Hook is a native Android Kotlin app that watches QRIS payment notifications
 [![Issues](https://img.shields.io/github/issues/suriyadi15/qrishook)](https://github.com/suriyadi15/qrishook/issues)
 [![Last Commit](https://img.shields.io/github/last-commit/suriyadi15/qrishook)](https://github.com/suriyadi15/qrishook/commits/main)
 
-## Website and Documentation
+## Contents
 
-Landing page and full documentation (Bahasa Indonesia and English) live in [`website/`](website/), built with Astro + Starlight and deployed to Cloudflare Pages.
-
-The site is deployed automatically when a version tag (`vX.Y.Z`) is pushed, using the `Deploy website` workflow. It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Supported Merchants](#supported-merchants)
+- [Setup](#setup)
+- [How It Works](#how-it-works)
+- [Active and Debug Mode](#active-and-debug-mode)
+- [Webhook Delivery and Retry](#webhook-delivery-and-retry)
+- [Webhook Payload](#webhook-payload)
+- [Requesting a New Merchant](#requesting-a-new-merchant)
+- [Adding a Merchant Parser](#adding-a-merchant-parser)
+- [Build](#build)
+- [Automated Releases](#automated-releases)
+- [Privacy Policy](#privacy-policy)
+- [Responsible Use and Disclaimer](#responsible-use-and-disclaimer)
+- [Support](#support)
+- [License](#license)
 
 ## Screenshots
 
@@ -40,124 +50,130 @@ The site is deployed automatically when a version tag (`vX.Y.Z`) is pushed, usin
   <img src=".github/images/7.jpg" alt="QRIS Hook screenshot 7" width="180">
 </p>
 
-## Responsible Use and Disclaimer
-
-QRIS Hook is provided for lawful notification monitoring and webhook automation
-where the user has the right and permission to access the relevant device,
-notifications, merchant account, and webhook endpoint.
-
-You are solely responsible for how you configure, deploy, and use this
-application, including compliance with applicable laws, regulations, merchant
-terms, privacy obligations, and third-party service policies.
-
-Any misuse of this application, including unauthorized access, privacy
-violations, data manipulation, fraudulent activity, or other unlawful use, is
-outside the control and responsibility of the author and contributors.
-
-This software is provided "as is", without warranty of any kind. To the maximum
-extent permitted by law, the author and contributors are not liable for any
-claim, damage, loss, service interruption, data loss, or other liability arising
-from the use, misuse, inability to use, or distribution of this software.
-
-### Trademarks
-
-QRIS Hook is an independent project and is not affiliated with, endorsed by, or
-sponsored by Bank Indonesia, ASPI, PT Bank Rakyat Indonesia (Persero) Tbk,
-GoTo/GoPay, or the InterActive QRIS provider. QRIS and all merchant app names
-are trademarks of their respective owners and are mentioned only to describe
-compatibility.
-
 ## Features
 
 - Notification monitoring with `NotificationListenerService`.
 - Backend-agnostic webhook delivery using JSON `POST` requests.
 - Multiple webhooks: route each merchant to its own webhook URL (several merchants can share one), each with its own optional `X-Webhook-Secret` header.
 - Built-in English and Indonesian UI, selectable in the app or following the system language.
-- Built-in merchant selection through `MerchantRegistry`.
 - Merchant-specific parsers for package matching and QRIS payment extraction.
-- Webhook payloads with formatted payment data and raw notification fields.
+- Duplicate notifications are ignored, and group summary or ongoing notifications are skipped.
 - Local Room queue with background retry using WorkManager.
 - Debug mode for capturing raw notification payloads from selected apps.
 
+## Supported Merchants
+
+| Merchant | Package name |
+| --- | --- |
+| BRI Merchant | `id.co.bri.merchant` |
+| GoPay Merchant | `com.gojek.gopaymerchant` |
+| DANA Bisnis | `id.dana` |
+| InterActive QRIS | `com.interactive.qrisid` |
+
+If multiple selected parsers can handle the same notification, every valid event is added to the webhook queue. Your app is not listed? See [Requesting a New Merchant](#requesting-a-new-merchant).
+
+## Setup
+
+1. **Download the APK** from [GitHub Releases](https://github.com/suriyadi15/qrishook/releases/latest) and install it (allow installs from this source).
+2. **Enable notification access.** Android settings → *Notification access* → turn on **QRIS Hook**.
+3. **Add a webhook.** Tap **Add webhook**, enter a name, URL, and optional secret (sent as `X-Webhook-Secret`). Tap **Send test** to check that your server replies with 2xx.
+4. **Select merchants.** Tick the merchant apps to monitor. In the webhook editor, choose which merchants go to that webhook. Merchants without a choice use the **default** webhook.
+5. **Turn on `QRIS Hook Active`.** Without it, no notification is processed.
+
+> [!TIP]
+> Use HTTPS in production. Debug builds allow HTTP for local testing; release builds do not.
+
 ## How It Works
 
-1. Enable notification access for QRIS Hook in Android settings.
-2. Add one or more webhooks (name, URL, optional secret) in the app and tap **Send test** to check each one.
-3. Select the merchant apps you want QRIS Hook to monitor, and choose which webhook each merchant is sent to. Merchants without a choice use the default webhook.
-4. When a matching QRIS payment notification arrives, QRIS Hook parses it into a payment event.
-5. The event is queued locally and delivered to your webhook in the background.
+```mermaid
+flowchart LR
+    A[Merchant app<br/>notification] --> B[QRIS Hook<br/>NotificationListenerService]
+    B --> C{Merchant parser<br/>matches?}
+    C -- no --> X[Ignored]
+    C -- yes --> D[(Room queue)]
+    D --> E[POST JSON]
+    E --> F[Your webhook]
+```
 
-When debug mode is enabled, QRIS Hook stores raw notification payloads from selected apps instead of processing them as payment events. This is useful for adding or fixing merchant parsers.
+## Active and Debug Mode
 
-### QRIS Hook Active and Debug Mode
+`QRIS Hook Active` is the master switch. When it is off, no notification is processed, even if `Debug Mode` is on. Merchant selections and debug settings stay saved.
 
-`QRIS Hook Active` is the master switch for QRIS Hook notification handling. When it is turned off, QRIS Hook does not process incoming notifications at all, even if `Debug Mode` is enabled. Existing merchant selections, debug settings, and selected debug packages remain saved, but no payment events or debug payloads are created until QRIS Hook is active again.
+When `Debug Mode` is on (and Active is on), debug capture takes priority: notifications from selected debug packages are saved as raw payloads and webhook delivery is skipped.
 
-When `Debug Mode` is enabled while QRIS Hook is active, debug capture takes priority over normal QRIS processing. Notifications from selected debug packages are saved as raw payloads, and webhook delivery is skipped for those notifications.
+```mermaid
+flowchart TD
+    N[Notification arrives] --> A{QRIS Hook Active?}
+    A -- off --> I[Ignored]
+    A -- on --> D{Debug Mode?}
+    D -- on --> L[Save raw payload<br/>to Debug Logs]
+    D -- off --> P[Parse and queue<br/>for webhook]
+```
 
 | QRIS Hook Active | Debug Mode | Behavior |
 | --- | --- | --- |
 | Off | Off | Incoming notifications are ignored. |
-| Off | On | Incoming notifications are still ignored; no debug logs are captured. |
+| Off | On | Still ignored; no debug logs are captured. |
 | On | Off | Matching QRIS notifications are parsed and queued for webhook delivery. |
 | On | On | Raw notifications from selected debug packages are saved; webhook delivery is skipped. |
 
-### Webhook Delivery and Retry Logic
+## Webhook Delivery and Retry
 
-QRIS Hook does not send webhook requests directly from Android's notification
-listener callback. Matching QRIS notifications are first saved into the local
-Room database, then QRIS Hook immediately attempts webhook delivery from the
-app's background coroutine. `WebhookDeliveryWorker` is kept as the retry and
-fallback path for failed or still-queued events.
+QRIS Hook does not send webhook requests from the notification listener callback. Matching notifications are saved to the local Room database first, then QRIS Hook immediately attempts delivery from a background coroutine. `WebhookDeliveryWorker` is the retry and fallback path.
 
-Delivery flow:
+```mermaid
+sequenceDiagram
+    participant N as NotificationProcessor
+    participant DB as Room queue
+    participant W as Your webhook
+    participant WM as WebhookDeliveryWorker
+    N->>DB: insert event (Pending)
+    N->>DB: mark Sending
+    N->>W: POST JSON
+    alt 2xx
+        W-->>N: OK
+        N->>DB: mark Sent
+    else error / non-2xx
+        W-->>N: failure
+        N->>DB: mark Failed
+        N->>WM: enqueue retry
+        WM->>W: retry with backoff (from 30 s)
+    end
+```
 
-1. `NotificationProcessor` reads the current settings.
-2. If `QRIS Hook Active` is off, the notification is ignored.
-3. If `Debug Mode` is on, selected raw notification payloads are saved and webhook delivery is skipped.
-4. In normal mode, the notification is matched against the selected merchant parsers.
-5. Every matching payment event is inserted into the local queue with status `Pending`.
-6. QRIS Hook immediately marks the event as `Sending` and sends it as a JSON `POST` request to the configured webhook URL.
-7. A successful 2xx response marks the event as `Sent`.
-8. A failed request marks the event as `Failed` and enqueues `WebhookDeliveryWorker` for retry.
+### Status
 
-`Pending` does not mean the webhook request has already failed. It means the
-event has been saved and is waiting to enter delivery. For newly received
-notifications this should be brief because QRIS Hook attempts delivery
-immediately after inserting the event. When delivery starts, the status is first
-changed to `Sending`. If the request succeeds with a 2xx response, the status
-becomes `Sent`. If the request fails, the status becomes `Failed` and the event
-remains eligible for retry.
-
-If a new event stays at `Pending` for more than a moment, immediate delivery did
-not start for that event. Check that notification processing did not fail before
-the delivery step and that the app has a saved webhook URL. For older queued
-events, use the app's `Retry pending` button to enqueue
-`WebhookDeliveryWorker`; the worker requires a connected network and may still be
-affected by Android background scheduling.
-
-Delivery status:
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Sending
+    Sending --> Sent: 2xx
+    Sending --> Failed: error / non-2xx
+    Failed --> Sending: retry
+    Sent --> [*]
+```
 
 | Status | Meaning |
 | --- | --- |
-| `Pending` | Event has been queued and is waiting to enter delivery. |
-| `Sending` | Webhook delivery is currently being attempted. |
-| `Sent` | Webhook returned a successful 2xx response. |
-| `Failed` | Last delivery attempt failed and the event remains eligible for retry. |
+| `Pending` | Saved and waiting to enter delivery. |
+| `Sending` | Delivery is being attempted. |
+| `Sent` | Webhook returned a 2xx response. |
+| `Failed` | Last attempt failed; the event remains eligible for retry. |
 
-Retry behavior:
+### Retry rules
 
-- New events are attempted immediately after they are saved.
-- The worker processes retry/fallback events with status other than `Sent`, oldest first, in batches of up to 10.
-- Successful 2xx responses mark the event as `Sent`.
-- Non-2xx HTTP responses, network errors, invalid webhook URL errors, timeout errors, and Android network security errors are recorded as failures.
-- Failed attempts update `lastError`, `lastResponseCode`, `lastResponseMessage`, `lastResponseBody`, `lastWebhookAttemptAtMillis`, and increment `attempts`.
-- If any event in the batch fails, the worker returns `Result.retry()`.
-- WorkManager retries with exponential backoff starting at 30 seconds.
-- New retry enqueues replace the existing unique retry work so they are not appended behind an old retry chain.
-- QRIS Hook currently has no app-level maximum retry limit; failed events remain in the queue until they are eventually sent or the app data is cleared.
+- The worker processes events with status other than `Sent`, oldest first, in batches of up to 10.
+- Non-2xx responses, network errors, invalid URLs, timeouts, and Android network security errors count as failures. They update `lastError`, `lastResponseCode`, `lastResponseMessage`, `lastResponseBody`, `lastWebhookAttemptAtMillis`, and `attempts`.
+- WorkManager retries with exponential backoff starting at 30 seconds and needs a connected network.
+- New retry enqueues replace the existing unique retry work.
+- There is no maximum retry count; failed events stay queued until sent or app data is cleared.
+
+> [!NOTE]
+> If a new event stays `Pending` for more than a moment, immediate delivery did not start. Make sure the merchant has a webhook (its own or the default), then tap **Retry pending** in the app.
 
 ## Webhook Payload
+
+Each payment is sent as `POST` with `Content-Type: application/json`.
 
 ```json
 {
@@ -179,7 +195,8 @@ Retry behavior:
     "amount": 10000,
     "currency": "IDR",
     "sender_name": "John Doe",
-    "payment_source": "Demo"
+    "payment_source": "Demo",
+    "merchant_name": null
   },
   "raw": {
     "source_package": "com.example.merchant",
@@ -198,61 +215,68 @@ If the webhook has a secret, the request includes:
 X-Webhook-Secret: your-secret
 ```
 
-## Build
+### Multiple webhooks
 
-Requirements:
+You can add several webhooks and route each merchant to one of them. One webhook may receive several merchants (for example BRI and GoPay to the same server), and merchants without a choice use the **default** webhook. A merchant with neither is not sent, and the Home screen shows a warning. The event detail shows the URL that was last used.
 
-- Android Studio or a configured Android SDK.
-- JDK 17 or newer.
+### Test event
 
-Build the debug APK:
+**Send test** posts a sample event to the URL you typed, without saving it. It has the same shape as a payment, but `type` is `qris.webhook.test` and `merchant_id` is `test`, so receivers that filter on `type` will not record it as a real payment.
 
-```bash
-./gradlew assembleDebug
+### Example receiver
+
+Reply with **2xx** so the event is marked `Sent`. Use `event_id` for idempotency, because retries can deliver an event more than once.
+
+```ts
+// server.ts (Hono)
+import { Hono } from "hono";
+
+const app = new Hono();
+
+app.post("/qris", async (c) => {
+  if (c.req.header("X-Webhook-Secret") !== process.env.WEBHOOK_SECRET) {
+    return c.json({ error: "unauthorized" }, 401);
+  }
+  const event = await c.req.json();
+  // store event.event_id, skip if it already exists
+  console.log(event.payment.amount, event.payment.sender_name);
+  return c.json({ ok: true });
+});
+
+export default app;
 ```
 
-Run unit tests:
+## Requesting a New Merchant
 
-```bash
-./gradlew testDebugUnitTest
+Notification formats differ between apps and app versions. To get a new merchant supported, share a debug payload through a GitHub issue.
+
+```mermaid
+flowchart LR
+    A[Enable Debug Mode] --> B[Select merchant app]
+    B --> C[Trigger QRIS<br/>notification]
+    C --> D[Debug Logs →<br/>Request support]
+    D --> E[Review and redact<br/>payload]
+    E --> F[Open prefilled<br/>GitHub issue]
+    F --> G[Submit issue]
 ```
 
-The debug APK is generated at:
+1. Enable notification access for QRIS Hook.
+2. Open QRIS Hook and turn on `Debug Mode`.
+3. Select the merchant app to capture.
+4. Trigger a real or test QRIS notification from that app.
+5. Open `Debug Logs`, open the captured log, and tap `Request support`.
+6. Optionally add the expected payment details.
+7. Review the `Debug payload` field. Long digit sequences and emails are masked automatically by `PayloadRedactor`; replace customer names with `[NAME]`.
+8. Tick the confirmation and tap `Open GitHub issue`. The app opens the [Merchant parser request](https://github.com/suriyadi15/qrishook/issues/new?template=merchant_parser_request.yml) form prefilled with the app name, package name, payload, QRIS Hook version, and Android version. Submit it with your GitHub account.
 
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
+If the payload is too long for a link, the app copies it to the clipboard; paste it into the `Debug payload` field.
 
-## Automated Releases
-
-The GitHub Actions release workflow runs only when a version tag (`vX.Y.Z`) is
-pushed. It uses the tag as the app version, builds a signed release APK,
-creates a GitHub Release with generated notes, and uploads the APK as a release
-asset. Pushes to branches do not trigger a release.
-
-To publish a new version:
-
-```bash
-git tag v1.3.0
-git push origin v1.3.0
-```
-
-Required GitHub repository secrets:
-
-- `ANDROID_KEYSTORE_BASE64`
-- `ANDROID_KEYSTORE_PASSWORD`
-- `ANDROID_KEY_ALIAS`
-- `ANDROID_KEY_PASSWORD`
-
-Create `ANDROID_KEYSTORE_BASE64` from the release keystore:
-
-```bash
-base64 -w 0 release-keystore.jks
-```
+> [!WARNING]
+> GitHub issues are public. Automatic masking cannot detect customer names. Check the payload before submitting, and prefer a test notification.
 
 ## Adding a Merchant Parser
 
-Add a new parser that extends `MerchantParser`, then register it in `MerchantRegistry.builtInParsers`:
+Create a class that extends `MerchantParser` and register it in `MerchantRegistry.builtInParsers`:
 
 ```kotlin
 object ExampleMerchantParser : MerchantParser() {
@@ -270,35 +294,67 @@ object ExampleMerchantParser : MerchantParser() {
 }
 ```
 
-If multiple selected parsers can handle the same notification, every valid event is added to the webhook queue.
+Code lives in `app/src/main/java/io/github/suriyadi15/qrishook/merchant/`. Use existing parsers (for example `GoPayMerchantParser.kt`) and their tests in `app/src/test/.../merchant/` as reference. Run `./gradlew testDebugUnitTest` before opening a pull request.
 
-## Contributing Notification Payloads
+## Build
 
-Notification formats vary between merchant apps and app versions. If QRIS Hook does not recognize a merchant notification, you can help by sharing a debug payload.
+Requirements: Android Studio or a configured Android SDK, and JDK 17 or newer.
 
-1. Enable notification access for QRIS Hook in Android settings.
-2. Open QRIS Hook and enable `Debug Mode`.
-3. Select the merchant app you want to capture.
-4. Trigger a real or test QRIS notification from that merchant app.
-5. Open `Debug Logs` in QRIS Hook.
-6. Open the captured log and tap `Request support`.
-7. Optionally add the expected payment details and a contact.
-8. Review the `Debug payload` field, replace customer names with `[NAME]`, confirm, and tap `Send`.
+```bash
+./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest    # unit tests
+```
 
-The request is sent directly from the app, so no GitHub account is needed. The debug payload is always included, because merchant support requests without one cannot be implemented reliably. Before it is shown, `PayloadRedactor` masks long digit sequences (transaction IDs, account and phone numbers), email addresses, and person/message extras. Customer names cannot be detected automatically, so the payload stays editable; prefer a test notification when possible. Requests are handled under the [Privacy policy](https://qrishook.pages.dev/en/docs/privacy/).
+## Automated Releases
 
-Developers can still open a `Merchant parser request` GitHub issue manually using the issue template.
+The release workflow runs only when a version tag (`vX.Y.Z`) is pushed. It uses the tag as the app version, builds a signed release APK, creates a GitHub Release with generated notes, and uploads the APK. Branch pushes do not trigger a release.
 
-### Merchant request backend
+```mermaid
+flowchart LR
+    T[git push tag vX.Y.Z] --> B[GitHub Actions<br/>release.yml]
+    B --> S[Build signed APK]
+    S --> R[GitHub Release<br/>+ APK asset]
+```
 
-The app posts to a Cloudflare Pages Function (`website/functions/api/merchant-request.ts`), which creates an issue in a private GitHub repository. Set these in Cloudflare Pages → Settings → Variables and Secrets (Production). Do not add a `wrangler.jsonc` to `website/`: Cloudflare then treats the project as config-managed and ignores dashboard variables.
+```bash
+git tag v1.3.0
+git push origin v1.3.0
+```
 
-- `GITHUB_TOKEN` (secret): fine-grained personal access token limited to the private requests repository, with `Issues: Read and write`.
-- `GITHUB_REPO`: the private repository, for example `suriyadi15/qrishook-requests`.
+Required repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 
-The function limits each IP to 5 requests per hour using the Cache API, so no paid Cloudflare plan or extra binding is needed. This is best-effort per data center, not a hard guarantee.
+```bash
+base64 -w 0 release-keystore.jks   # value for ANDROID_KEYSTORE_BASE64
+```
 
-For local development, put the variables in `website/.dev.vars` (git-ignored) and run `npx wrangler pages dev dist`.
+## Privacy Policy
+
+QRIS Hook has no accounts, analytics, or tracking.
+
+**Stays on your device:** notifications, event history, debug logs, webhook URLs, and secrets. Payment events are sent only to the webhook URLs **you** configure. The maintainer never receives this data.
+
+**Network requests made by the app:**
+
+- `POST` to your own webhook URLs.
+- GitHub API, to check for the latest release. This request carries no notification data.
+
+**Merchant support requests:** tapping `Open GitHub issue` only opens your browser with a prefilled form. Nothing is sent until you submit the issue yourself on GitHub, under your GitHub account and [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The issue is public. It contains the merchant app name and package name, the payload as you edited it, the expected payment details if you filled them in, and the QRIS Hook and Android versions and device model. You can edit or delete your issue on GitHub at any time.
+
+This policy may change as the app changes. The latest version is always in this README.
+
+## Responsible Use and Disclaimer
+
+QRIS Hook is provided for lawful notification monitoring and webhook automation where the user has the right and permission to access the relevant device, notifications, merchant account, and webhook endpoint.
+
+You are solely responsible for how you configure, deploy, and use this application, including compliance with applicable laws, regulations, merchant terms, privacy obligations, and third-party service policies.
+
+Any misuse of this application, including unauthorized access, privacy violations, data manipulation, fraudulent activity, or other unlawful use, is outside the control and responsibility of the author and contributors.
+
+This software is provided "as is", without warranty of any kind. To the maximum extent permitted by law, the author and contributors are not liable for any claim, damage, loss, service interruption, data loss, or other liability arising from the use, misuse, inability to use, or distribution of this software.
+
+### Trademarks
+
+QRIS Hook is an independent project and is not affiliated with, endorsed by, or sponsored by Bank Indonesia, ASPI, PT Bank Rakyat Indonesia (Persero) Tbk, GoTo/GoPay, PT Espay Debit Indonesia Koe (DANA), or the InterActive QRIS provider. QRIS and all merchant app names are trademarks of their respective owners and are mentioned only to describe compatibility.
 
 ## Support
 

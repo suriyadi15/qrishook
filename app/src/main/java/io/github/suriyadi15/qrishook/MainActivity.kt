@@ -69,8 +69,6 @@ class MainActivity : AppCompatActivity() {
                     onOpenGitHub = {
                         startActivitySafely(Intent(Intent.ACTION_VIEW, Uri.parse(PROJECT_URL)))
                     },
-                    onSubmitMerchantParserRequest = viewModel::submitMerchantParserRequest,
-                    onResetMerchantParserRequest = viewModel::resetParserRequest,
                     onCheckForUpdates = viewModel::checkForUpdates,
                     onOpenUpdate = { url ->
                         startActivitySafely(Intent(Intent.ACTION_VIEW, Uri.parse(url)))

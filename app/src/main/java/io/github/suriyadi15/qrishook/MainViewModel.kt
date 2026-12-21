@@ -10,8 +10,6 @@ import androidx.paging.cachedIn
 import io.github.suriyadi15.qrishook.data.AppSettings
 import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
-import io.github.suriyadi15.qrishook.issue.MerchantParserRequestInfo
-import io.github.suriyadi15.qrishook.issue.MerchantParserRequestResult
 import android.widget.Toast
 import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
 import io.github.suriyadi15.qrishook.notification.NotificationAccessHelper
@@ -40,7 +38,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val historySearchQuery = MutableStateFlow("")
     private val debugSearchQuery = MutableStateFlow("")
     private val updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
-    private val parserRequestState = MutableStateFlow<ParserRequestState>(ParserRequestState.Idle)
     private val webhookTests = MutableStateFlow<Map<String, WebhookTestState>>(emptyMap())
 
     init {
@@ -61,17 +58,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         installedApps,
         historySearchQuery,
         debugSearchQuery,
-        combine(updateState, parserRequestState, webhookTests) { update, request, tests ->
-            Triple(update, request, tests)
-        },
-    ) { settings, apps, historyQuery, debugQuery, (update, request, tests) ->
+        combine(updateState, webhookTests, ::Pair),
+    ) { settings, apps, historyQuery, debugQuery, (update, tests) ->
         MainUiState(
             settings = settings,
             installedApps = apps,
             historySearchQuery = historyQuery,
             debugSearchQuery = debugQuery,
             updateState = update,
-            parserRequestState = request,
             webhookTests = tests,
         )
     }.stateIn(
@@ -146,39 +140,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun submitMerchantParserRequest(
-        log: DebugNotificationEntity,
-        expectedDetails: String,
-        contact: String,
-        debugPayload: String,
-    ) {
-        if (parserRequestState.value is ParserRequestState.Sending) return
-
-        viewModelScope.launch(Dispatchers.IO) {
-            parserRequestState.value = ParserRequestState.Sending
-            val result = graph.merchantParserRequestClient.submit(
-                MerchantParserRequestInfo(
-                    appVersion = BuildConfig.VERSION_NAME,
-                    androidVersion = "Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}",
-                    merchantAppName = log.sourceApp,
-                    packageName = log.sourcePackage,
-                    debugPayload = debugPayload,
-                    expectedDetails = expectedDetails,
-                    contact = contact,
-                ),
-            )
-            parserRequestState.value = when (result) {
-                is MerchantParserRequestResult.Success -> ParserRequestState.Sent(result.id)
-                is MerchantParserRequestResult.Failure -> ParserRequestState.Error(result)
-            }
-        }
-    }
-
-    fun resetParserRequest() {
-        if (parserRequestState.value is ParserRequestState.Sending) return
-        parserRequestState.value = ParserRequestState.Idle
-    }
-
     fun refresh() {
         loadInstalledApps()
     }
@@ -233,7 +194,6 @@ data class MainUiState(
     val appVersionName: String = BuildConfig.VERSION_NAME,
     val appVersionCode: Int = BuildConfig.VERSION_CODE,
     val updateState: AppUpdateState = AppUpdateState.Idle,
-    val parserRequestState: ParserRequestState = ParserRequestState.Idle,
     val webhookTests: Map<String, WebhookTestState> = emptyMap(),
     val historySearchQuery: String = "",
     val debugSearchQuery: String = "",
@@ -241,12 +201,6 @@ data class MainUiState(
     val ignoringBatteryOptimizations: Boolean = false,
 )
 
-sealed interface ParserRequestState {
-    data object Idle : ParserRequestState
-    data object Sending : ParserRequestState
-    data class Sent(val id: Int) : ParserRequestState
-    data class Error(val failure: MerchantParserRequestResult.Failure) : ParserRequestState
-}
 
 sealed interface WebhookTestState {
     data object Sending : WebhookTestState

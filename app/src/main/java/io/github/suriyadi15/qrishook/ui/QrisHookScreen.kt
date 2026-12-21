@@ -2,6 +2,7 @@ package io.github.suriyadi15.qrishook.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.widget.Toast
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,13 +66,14 @@ import androidx.paging.compose.LazyPagingItems
 import io.github.suriyadi15.qrishook.InstalledAppInfo
 import io.github.suriyadi15.qrishook.MainUiState
 import io.github.suriyadi15.qrishook.R
-import io.github.suriyadi15.qrishook.ParserRequestState
+import io.github.suriyadi15.qrishook.BuildConfig
 import io.github.suriyadi15.qrishook.data.AppSettings
 import io.github.suriyadi15.qrishook.data.DebugNotificationEntity
 import io.github.suriyadi15.qrishook.data.EventEntity
 import io.github.suriyadi15.qrishook.data.WebhookEndpoint
 import io.github.suriyadi15.qrishook.domain.DeliveryStatus
-import io.github.suriyadi15.qrishook.issue.MerchantParserRequestResult
+import io.github.suriyadi15.qrishook.issue.MerchantParserIssueUrl
+import io.github.suriyadi15.qrishook.issue.MerchantParserRequestInfo
 import io.github.suriyadi15.qrishook.issue.PayloadRedactor
 import io.github.suriyadi15.qrishook.update.AppUpdateState
 import io.github.suriyadi15.qrishook.webhook.WebhookPayloadBuilder
@@ -79,7 +81,7 @@ import org.json.JSONObject
 import java.text.DateFormat
 import java.util.Date
 
-private const val PRIVACY_POLICY_URL = "https://qrishook.pages.dev/docs/privacy/"
+private const val PRIVACY_POLICY_URL = "https://github.com/suriyadi15/qrishook#privacy-policy"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,8 +96,6 @@ fun QrisHookScreen(
     onOpenAppInfo: () -> Unit,
     onRequestIgnoreBatteryOptimizations: () -> Unit,
     onOpenGitHub: () -> Unit,
-    onSubmitMerchantParserRequest: (DebugNotificationEntity, String, String, String) -> Unit,
-    onResetMerchantParserRequest: () -> Unit,
     onCheckForUpdates: () -> Unit,
     onOpenUpdate: (String) -> Unit,
     onTestDelivery: () -> Unit,
@@ -194,14 +194,7 @@ fun QrisHookScreen(
     requestParserLog?.let { log ->
         MerchantRequestDialog(
             log = log,
-            state = state.parserRequestState,
-            onSubmit = { expected, contact, payload ->
-                onSubmitMerchantParserRequest(log, expected, contact, payload)
-            },
-            onDismiss = {
-                requestParserLog = null
-                onResetMerchantParserRequest()
-            },
+            onDismiss = { requestParserLog = null },
         )
     }
 
@@ -718,19 +711,6 @@ private fun updateStateText(updateState: AppUpdateState): String {
 }
 
 @Composable
-private fun parserRequestErrorText(failure: MerchantParserRequestResult.Failure): String {
-    return when (failure.reason) {
-        MerchantParserRequestResult.Failure.Reason.UnexpectedResponse ->
-            stringResource(R.string.request_err_unexpected)
-        MerchantParserRequestResult.Failure.Reason.ServerMessage -> failure.detail
-        MerchantParserRequestResult.Failure.Reason.ServerHttp ->
-            stringResource(R.string.request_err_http, failure.detail.toIntOrNull() ?: 0)
-        MerchantParserRequestResult.Failure.Reason.Unreachable ->
-            stringResource(R.string.request_err_unreachable)
-    }
-}
-
-@Composable
 private fun LanguageSection() {
     // AppCompat stores and restores the choice; "" means follow the system language.
     var selected by remember { mutableStateOf(currentLanguageTag()) }
@@ -1015,110 +995,97 @@ private fun DebugLogRow(
 @Composable
 private fun MerchantRequestDialog(
     log: DebugNotificationEntity,
-    state: ParserRequestState,
-    onSubmit: (expectedDetails: String, contact: String, debugPayload: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     var expectedDetails by rememberSaveable { mutableStateOf("") }
-    var contact by rememberSaveable { mutableStateOf("") }
     var payload by rememberSaveable { mutableStateOf(PayloadRedactor.redact(log.payloadJson)) }
     var confirmed by rememberSaveable { mutableStateOf(false) }
     val payloadValid = remember(payload) { runCatching { JSONObject(payload) }.isSuccess }
-    val sending = state is ParserRequestState.Sending
-    val sent = state is ParserRequestState.Sent
 
     AlertDialog(
-        onDismissRequest = { if (!sending) onDismiss() },
+        onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.request_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (state is ParserRequestState.Sent) {
-                    Text(stringResource(R.string.request_sent, state.id))
-                } else {
-                    Text(log.sourceApp, fontWeight = FontWeight.Medium)
+                Text(log.sourceApp, fontWeight = FontWeight.Medium)
+                Text(
+                    log.sourcePackage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                OutlinedTextField(
+                    value = expectedDetails,
+                    onValueChange = { expectedDetails = it },
+                    label = { Text(stringResource(R.string.expected_details_label)) },
+                    placeholder = { Text(stringResource(R.string.expected_details_placeholder)) },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = payload,
+                    onValueChange = { payload = it },
+                    label = { Text(stringResource(R.string.debug_payload_label)) },
+                    isError = !payloadValid,
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                if (payloadValid) R.string.payload_masked_hint else R.string.payload_invalid,
+                            ),
+                        )
+                    },
+                    textStyle = MaterialTheme.typography.bodySmall,
+                    maxLines = 10,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { confirmed = !confirmed },
+                ) {
+                    Checkbox(checked = confirmed, onCheckedChange = null)
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        log.sourcePackage,
+                        stringResource(R.string.request_consent),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
                     )
-                    OutlinedTextField(
-                        value = expectedDetails,
-                        onValueChange = { expectedDetails = it },
-                        enabled = !sending,
-                        label = { Text(stringResource(R.string.expected_details_label)) },
-                        placeholder = { Text(stringResource(R.string.expected_details_placeholder)) },
-                        minLines = 3,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = contact,
-                        onValueChange = { contact = it },
-                        enabled = !sending,
-                        label = { Text(stringResource(R.string.contact_label)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = payload,
-                        onValueChange = { payload = it },
-                        enabled = !sending,
-                        label = { Text(stringResource(R.string.debug_payload_label)) },
-                        isError = !payloadValid,
-                        supportingText = {
-                            Text(
-                                stringResource(
-                                    if (payloadValid) R.string.payload_masked_hint else R.string.payload_invalid,
-                                ),
-                            )
-                        },
-                        textStyle = MaterialTheme.typography.bodySmall,
-                        maxLines = 10,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable(enabled = !sending) { confirmed = !confirmed },
-                    ) {
-                        Checkbox(checked = confirmed, onCheckedChange = null, enabled = !sending)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.request_consent),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    TextButton(onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) }) {
-                        Text(stringResource(R.string.read_privacy))
-                    }
-                    if (state is ParserRequestState.Error) {
-                        Text(
-                            parserRequestErrorText(state.failure),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                }
+                TextButton(onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) }) {
+                    Text(stringResource(R.string.read_privacy))
                 }
             }
         },
         confirmButton = {
-            if (sent) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
-            } else {
-                TextButton(
-                    onClick = { onSubmit(expectedDetails, contact, payload) },
-                    enabled = confirmed && payloadValid && !sending,
-                ) {
-                    Text(stringResource(if (sending) R.string.sending else R.string.send))
-                }
+            TextButton(
+                onClick = {
+                    val info = MerchantParserRequestInfo(
+                        appVersion = BuildConfig.VERSION_NAME,
+                        androidVersion = "Android ${android.os.Build.VERSION.RELEASE}, " +
+                            "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}",
+                        merchantAppName = log.sourceApp,
+                        packageName = log.sourcePackage,
+                        debugPayload = payload,
+                        expectedDetails = expectedDetails,
+                    )
+                    if (!MerchantParserIssueUrl.payloadFitsUrl(payload)) {
+                        // Too long for the URL: user pastes it into the issue form instead.
+                        (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                            .setPrimaryClip(ClipData.newPlainText("Debug payload", payload))
+                        Toast.makeText(context, R.string.payload_copied_paste, Toast.LENGTH_LONG).show()
+                    }
+                    uriHandler.openUri(MerchantParserIssueUrl.build(info))
+                    onDismiss()
+                },
+                enabled = confirmed && payloadValid,
+            ) {
+                Text(stringResource(R.string.open_github_issue))
             }
         },
         dismissButton = {
-            if (!sent) {
-                TextButton(onClick = onDismiss, enabled = !sending) { Text(stringResource(R.string.cancel)) }
-            }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

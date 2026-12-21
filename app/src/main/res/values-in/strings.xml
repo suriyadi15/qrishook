@@ -57,22 +57,17 @@
     <!-- Merchant support request -->
     <string name="request_support_title">Minta Dukungan Merchant</string>
     <string name="request_support_p1">Agar merchant baru bisa didukung, permintaan harus menyertakan payload debug yang ditangkap oleh QRIS Hook. Payload ini kami gunakan untuk menambahkan dukungan aplikasi merchant tersebut.</string>
-    <string name="request_support_p2">Aktifkan Mode Debug, pilih aplikasi merchant, lakukan pembayaran QRIS asli atau uji coba, buka log debug yang tertangkap, lalu ketuk Minta dukungan merchant. Permintaan dikirim langsung dari aplikasi bersama detail aplikasi, package, payload, dan perangkat. Tidak perlu akun GitHub.</string>
+    <string name="request_support_p2">Aktifkan Mode Debug, pilih aplikasi merchant, lakukan pembayaran QRIS asli atau uji coba, buka log debug yang tertangkap, lalu ketuk Minta dukungan merchant. Aplikasi membuka issue GitHub yang sudah terisi detail aplikasi, package, payload, dan perangkat. Perlu akun GitHub untuk mengirimnya.</string>
     <string name="request_support_p3">Samarkan data sensitif seperti nama pelanggan, nomor rekening, dan ID transaksi sebelum mengirim.</string>
     <string name="request_dialog_title">Minta dukungan merchant</string>
-    <string name="request_sent">Permintaan terkirim sebagai #%1$d. Terima kasih sudah membantu QRIS Hook mendukung lebih banyak merchant.</string>
     <string name="expected_details_label">Detail pembayaran yang diharapkan (opsional)</string>
     <string name="expected_details_placeholder">Nominal, nama pengirim, sumber pembayaran, waktu diterima</string>
-    <string name="contact_label">Email atau WhatsApp (opsional)</string>
     <string name="debug_payload_label">Payload debug</string>
     <string name="payload_masked_hint">Angka panjang dan email sudah disamarkan. Ganti nama pelanggan dengan [NAME] sebelum mengirim.</string>
     <string name="payload_invalid">Payload harus berupa JSON yang valid.</string>
-    <string name="request_consent">Saya sudah memeriksa dan mengedit payload. Saya setuju payload dikirim ke pengelola QRIS Hook dan ditangani sesuai Kebijakan Privasi.</string>
+    <string name="request_consent">Saya sudah memeriksa dan mengedit payload. Saya paham issue GitHub bersifat publik.</string>
     <string name="read_privacy">Baca Kebijakan Privasi</string>
     <string name="request_support_button">Minta dukungan</string>
-    <string name="request_err_unexpected">Respons server tidak terduga</string>
-    <string name="request_err_http">Kesalahan server (HTTP %1$d)</string>
-    <string name="request_err_unreachable">Tidak dapat menghubungi server. Periksa koneksi Anda lalu coba lagi.</string>
 
     <!-- Home: access, battery, active -->
     <string name="access_title">Akses Notifikasi</string>
@@ -190,4 +185,6 @@
     <string name="simulate_button">Kirim simulasi</string>
     <string name="simulate_sent">Simulasi terkirim: %1$d event. Cek Riwayat.</string>
     <string name="simulate_none">Belum ada merchant yang dipilih untuk disimulasikan.</string>
+    <string name="open_github_issue">Buka issue GitHub</string>
+    <string name="payload_copied_paste">Payload terlalu panjang untuk link dan sudah disalin. Tempel di kolom Debug payload.</string>
 </resources>
