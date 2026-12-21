@@ -5,4 +5,6 @@ enum class DeliveryStatus {
     Sending,
     Sent,
     Failed,
+    /** Stored but never delivered (simulation "In" mode); the worker skips it. */
+    Skipped,
 }

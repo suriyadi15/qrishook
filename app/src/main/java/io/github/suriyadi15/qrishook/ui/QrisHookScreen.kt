@@ -1377,6 +1377,7 @@ private fun IncomingBody(item: HistoryItem) {
     val (icon, color) = when (status) {
         DeliveryStatus.Sent -> Icons.Filled.CheckCircle to MaterialTheme.colorScheme.primary
         DeliveryStatus.Failed -> Icons.Filled.Warning to MaterialTheme.colorScheme.error
+        DeliveryStatus.Skipped -> Icons.Filled.Info to MaterialTheme.colorScheme.secondary
         DeliveryStatus.Pending, DeliveryStatus.Sending -> Icons.Filled.Refresh to MaterialTheme.colorScheme.secondary
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1605,6 +1606,7 @@ private fun DeliveryStatus.label(): String {
             DeliveryStatus.Sending -> R.string.status_sending
             DeliveryStatus.Sent -> R.string.status_sent
             DeliveryStatus.Failed -> R.string.status_failed
+            DeliveryStatus.Skipped -> R.string.status_skipped
         },
     )
 }

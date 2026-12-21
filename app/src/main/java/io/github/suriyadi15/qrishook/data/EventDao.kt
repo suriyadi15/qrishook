@@ -70,7 +70,7 @@ interface EventDao {
     fun observeEvent(eventId: String): Flow<EventEntity?>
 
     // Manual webhook tests are history-only; the worker must never retry them.
-    @Query("SELECT * FROM qris_events WHERE status != 'Sent' AND type != 'qris.webhook.test' ORDER BY createdAtMillis ASC LIMIT :limit")
+    @Query("SELECT * FROM qris_events WHERE status NOT IN ('Sent', 'Skipped') AND type != 'qris.webhook.test' ORDER BY createdAtMillis ASC LIMIT :limit")
     suspend fun pending(limit: Int = 10): List<EventEntity>
 
     @Query(

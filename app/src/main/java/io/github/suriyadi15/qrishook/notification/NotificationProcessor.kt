@@ -7,6 +7,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import io.github.suriyadi15.qrishook.AppGraph
 import io.github.suriyadi15.qrishook.data.AppSettings
+import io.github.suriyadi15.qrishook.domain.DeliveryStatus
 import io.github.suriyadi15.qrishook.domain.ObservedNotification
 import io.github.suriyadi15.qrishook.domain.QrisPaymentEvent
 import io.github.suriyadi15.qrishook.merchant.MerchantRegistry
@@ -47,6 +48,7 @@ class NotificationProcessor(
         key: String,
         settings: AppSettings,
         simulated: Boolean = false,
+        deliver: Boolean = true,
     ): Outcome {
         if (!settings.qrisHookActive) return Outcome.Inactive
         if (settings.debugModeEnabled) return Outcome.DebugMode
@@ -57,6 +59,17 @@ class NotificationProcessor(
             .filter { deduplicator.markNew(key, observed.postedAtMillis, it.payment.amount) }
             .map { if (simulated) it.copy(type = QrisPaymentEvent.SIMULATED_TYPE) else it }
 
+        if (deliver) {
+            deliverEvents(events, settings)
+        } else {
+            events.forEach { graph.eventRepository.enqueue(it, DeliveryStatus.Skipped) }
+        }
+        return Outcome.Recorded(events.size)
+    }
+
+    /** Store + send to webhooks; failures go to the retry worker. */
+    suspend fun deliverEvents(events: List<QrisPaymentEvent>, settings: AppSettings) {
+        val graph = AppGraph.get(context)
         var hasDeliveryFailure = false
         events.forEach { event ->
             val queuedEvent = graph.eventRepository.enqueue(event)
@@ -75,8 +88,9 @@ class NotificationProcessor(
         if (hasDeliveryFailure) {
             WebhookDeliveryWorker.enqueue(context)
         }
-        return Outcome.Recorded(events.size)
     }
+
+    enum class SimulationMode { IN, OUT, ALL }
 
     sealed interface Outcome {
         data object Inactive : Outcome

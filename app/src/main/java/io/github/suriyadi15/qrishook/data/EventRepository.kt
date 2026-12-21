@@ -22,8 +22,8 @@ class EventRepository(
 
     fun event(eventId: String): Flow<EventEntity?> = eventDao.observeEvent(eventId)
 
-    suspend fun enqueue(event: QrisPaymentEvent): EventEntity {
-        val entity = EventEntity.fromEvent(event)
+    suspend fun enqueue(event: QrisPaymentEvent, status: DeliveryStatus = DeliveryStatus.Pending): EventEntity {
+        val entity = EventEntity.fromEvent(event).copy(status = status)
         eventDao.insert(entity)
         return entity
     }
